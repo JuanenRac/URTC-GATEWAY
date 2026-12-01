@@ -20,6 +20,7 @@ from typing import Any, Protocol
 
 from .config import GatewayConfig
 from .gateway import Gateway
+from .policy import Limits
 from .update_guard import UpdateGuard
 from .urtc_protocol import BITRATE as BUS_BITRATE
 
@@ -286,6 +287,7 @@ def run(config: GatewayConfig, keys: dict[str, bytes] | None, bus: Bus, stop: th
     images = config.update_image
     # one for all the connections: an update the board is in does not end with the peer, nor, with a state file, with this process
     guard = UpdateGuard(images.header, images.state_file if images.remember_refused else None, log)
+    limits = Limits(config)     # one for all the connections too: a peer that connects again does not get a new burst
     if guard.refused_kinds():
         log("still refused from before the restart, until a new start frame: " + ", ".join(guard.refused_kinds()) + " update")
     try:
@@ -301,7 +303,7 @@ def run(config: GatewayConfig, keys: dict[str, bytes] | None, bus: Bus, stop: th
                 stop.wait(0.2)
                 continue
             log(f"peer connected from {address[0]}")
-            gateway = Gateway(config, keys, bus.send, lambda m: None, time.monotonic, guard)
+            gateway = Gateway(config, keys, bus.send, lambda m: None, time.monotonic, guard, limits)
             try:
                 with conn:
                     serve_connection(conn, gateway, bus, stop, log)
