@@ -66,6 +66,14 @@ class LoopbackBus:
         except queue.Empty:
             return None
 
+    def discard_pending(self) -> None:
+        """Forget the frames injected and not received yet."""
+        while True:
+            try:
+                self._inbox.get_nowait()
+            except queue.Empty:
+                return
+
     def close(self) -> None:
         pass
 
@@ -109,6 +117,19 @@ class SerialSlcanBus:
             if time.monotonic() >= deadline:
                 return None
             self._buffer += self._port.read(64)
+
+    def discard_pending(self) -> None:
+        """Forget what the adapter delivered while nobody was connected (the bus is not read between two peers), so that a new peer is not handed old frames as current ones."""
+        self._buffer = b""
+        try:
+            reset = getattr(self._port, "reset_input_buffer", None)
+            if reset is not None:
+                reset()
+            else:
+                while getattr(self._port, "in_waiting", 0) > 0:
+                    self._port.read(self._port.in_waiting)
+        except OSError:
+            pass    # an adapter that is gone is reported by the first read of the connection
 
     def close(self) -> None:
         try:
@@ -303,6 +324,9 @@ def run(config: GatewayConfig, keys: dict[str, bytes] | None, bus: Bus, stop: th
                 stop.wait(0.2)
                 continue
             log(f"peer connected from {address[0]}")
+            discard = getattr(bus, "discard_pending", None)
+            if discard is not None:
+                discard()       # what the bus carried while nobody was connected is old: the new peer sees only what comes after it
             gateway = Gateway(config, keys, bus.send, lambda m: None, time.monotonic, guard, limits)
             try:
                 with conn:

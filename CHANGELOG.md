@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A new peer is not handed the frames of the bus from before it connected:** nobody reads the bus between two connections, so the adapter kept what the bus carried and the next peer received it as if it were current. The pending frames are now discarded when a connection is accepted (the serial adapter and the loopback bus both do it).
+
 - **A peer that connects again no longer gets a new burst:** the rate limits were made anew for each connection, so reconnecting refilled every bucket, the one of the dangerous identifiers included. One set of buckets now serves the bus for as long as the gateway runs, for the frames towards the bus and towards the network. Checked by host tests; nothing here has run against a real board.
 - **No error trace when the gateway stops after the serial adapter was unplugged:** closing the bus tried to write to a port that was gone and the program ended with a traceback. The port is now released without it. Checked by host tests.
 

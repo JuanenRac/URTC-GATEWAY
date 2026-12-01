@@ -54,3 +54,63 @@ def test_stopping_after_the_adapter_was_unplugged_ends_cleanly(monkeypatch, caps
     monkeypatch.setattr(serve, "run", lambda *args, **kwargs: None)
     assert cli.main(["run", "--no-session"]) == 0
     assert "could not be closed cleanly" in capsys.readouterr().err
+
+
+def _frames_until_hello_and_one_more(port: int, bus: serve.LoopbackBus) -> list[dict]:
+    """Connect, read the greeting, then put one new frame on the bus and read what the peer is sent."""
+    with socket.create_connection(("127.0.0.1", port), timeout=5) as conn:
+        reader = conn.makefile("rb")
+        assert json.loads(reader.readline())["type"] == "hello"
+        bus.inject(0x111, bytes([1, 2, 3, 4]))
+        return [json.loads(reader.readline())]
+
+
+def test_frames_that_arrived_while_nobody_was_connected_are_not_given_to_the_next_peer():
+    config = config_from_dict({"session": {"enabled": False}, "payload": {"enabled": False}, "server": {"port": 0}})
+    bus, stop, ready, bound = serve.LoopbackBus(), threading.Event(), threading.Event(), []
+    thread = threading.Thread(target=serve.run, args=(config, None, bus, stop, lambda text: None, ready, bound), daemon=True)
+    thread.start()
+    try:
+        assert ready.wait(5)
+        for _ in range(5):
+            bus.inject(0x111, bytes([9, 9, 9, 9]))     # the bus talks and nobody listens
+        (first,) = _frames_until_hello_and_one_more(bound[0], bus)
+    finally:
+        stop.set()
+        thread.join(5)
+    assert first["type"] == "frame" and first["data"] == "01020304"      # the first frame of the peer is the one sent after it connected
+
+
+def test_the_serial_bus_forgets_what_it_held_for_nobody():
+    class Port:
+        def __init__(self):
+            self.waiting = b"t1110400000000\rt111"
+            self.reset_calls = 0
+
+        def reset_input_buffer(self):
+            self.reset_calls += 1
+            self.waiting = b""
+
+    bus = serve.SerialSlcanBus.__new__(serve.SerialSlcanBus)
+    bus._port, bus._buffer = Port(), b"t11104AABBCC"
+    bus.discard_pending()
+    assert bus._buffer == b"" and bus._port.reset_calls == 1 and bus._port.waiting == b""
+
+
+def test_a_port_without_reset_is_drained_by_reading():
+    class Port:
+        def __init__(self):
+            self.waiting = b"t1110400000000\r"
+
+        @property
+        def in_waiting(self):
+            return len(self.waiting)
+
+        def read(self, size):
+            out, self.waiting = self.waiting[:size], self.waiting[size:]
+            return out
+
+    bus = serve.SerialSlcanBus.__new__(serve.SerialSlcanBus)
+    bus._port, bus._buffer = Port(), b"x"
+    bus.discard_pending()
+    assert bus._port.waiting == b"" and bus._buffer == b""
