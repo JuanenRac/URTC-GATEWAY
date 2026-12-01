@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A peer that connects again no longer gets a new burst:** the rate limits were made anew for each connection, so reconnecting refilled every bucket, the one of the dangerous identifiers included. One set of buckets now serves the bus for as long as the gateway runs, for the frames towards the bus and towards the network. Checked by host tests; nothing here has run against a real board.
+- **No error trace when the gateway stops after the serial adapter was unplugged:** closing the bus tried to write to a port that was gone and the program ended with a traceback. The port is now released without it. Checked by host tests.
+
 - **An update cut by a restart before its header was read stays cut:** after a restart the gateway no longer follows such an update, and its remaining data and end frame used to cross unchecked. The updates still waiting for their header are now kept in the state file and come back refused until a new start frame; an update whose header had already been judged goes on. It follows the same switch, `update_image.remember_refused`. Checked by host tests; nothing here has run against a real board.
 
 - **A refused firmware update stays refused after the gateway is restarted:** the refusal was kept only in memory, so after a restart a second end frame reached the board, which was still waiting for it. It is now written to a state file, one per bus, and read back at start; a new start frame clears it, and a file that cannot be read refuses every update until then. `update_image.remember_refused` / `--no-remember-refused` switches it off and `update_image.state_file` / `--update-state-file` chooses the file.

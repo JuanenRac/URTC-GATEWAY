@@ -78,8 +78,20 @@ def payload_problem(can_id: int, data: bytes) -> str | None:
     return best
 
 
+class Limits:
+    """The token buckets of one bus. The bus is the same for every connection, so the same object is given to the policy of each one."""
+
+    def __init__(self, config: GatewayConfig) -> None:
+        r = config.rate
+        overrides = {int(k, 16): (v[0], v[1]) for k, v in r.overrides.items()}
+        for can_id in ids.dangerous_ids():
+            overrides.setdefault(can_id, (r.dangerous_hz, r.dangerous_burst))
+        self.inbound = RateLimiter(r.global_hz, r.global_burst, r.per_id_hz, r.per_id_burst, overrides) if r.enabled and r.global_hz > 0 and r.per_id_hz > 0 else None
+        self.outbound = TokenBucket(config.outbound.rate_hz, max(1.0, config.outbound.rate_hz / 10)) if config.outbound.enabled and config.outbound.rate_hz > 0 else None
+
+
 class Policy:
-    def __init__(self, config: GatewayConfig, guard: UpdateGuard | None = None) -> None:
+    def __init__(self, config: GatewayConfig, guard: UpdateGuard | None = None, limits: Limits | None = None) -> None:
         self.config = config
         base = set(ids.inbound_ids())
         if config.whitelist.unlock_dangerous:
@@ -90,13 +102,10 @@ class Policy:
         self.dangerous = ids.dangerous_ids()
         self.actuators = ids.actuator_ids()
         self.outbound = ids.outbound_ids()
-        r = config.rate
-        overrides = {int(k, 16): (v[0], v[1]) for k, v in r.overrides.items()}
-        for can_id in self.dangerous:
-            overrides.setdefault(can_id, (r.dangerous_hz, r.dangerous_burst))
-        self.limiter = RateLimiter(r.global_hz, r.global_burst, r.per_id_hz, r.per_id_burst, overrides) if r.enabled and r.global_hz > 0 and r.per_id_hz > 0 else None
+        limits = limits if limits is not None else Limits(config)
+        self.limiter = limits.inbound
         self.guard = guard if guard is not None else UpdateGuard(config.update_image.header)
-        self.outbound_bucket = TokenBucket(config.outbound.rate_hz, max(1.0, config.outbound.rate_hz / 10)) if config.outbound.enabled and config.outbound.rate_hz > 0 else None
+        self.outbound_bucket = limits.outbound
 
     def check_inbound(self, can_id: int, data: bytes, now_s: float, peer: str = "") -> Decision:
         """``peer`` is the name the session proved, or empty when there is no proven name."""

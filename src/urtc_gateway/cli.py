@@ -205,7 +205,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(f"error: cannot listen on {config.server.host} port {config.server.port}: {error}", file=sys.stderr)
         return 2
     finally:
-        bus.close()
+        try:
+            bus.close()
+        except OSError as error:      # the adapter was unplugged: its port is released anyway
+            print(f"note: the bus could not be closed cleanly ({error.__class__.__name__})", file=sys.stderr)
     return 0
 
 

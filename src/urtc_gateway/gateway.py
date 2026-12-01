@@ -17,7 +17,7 @@ from typing import Any
 from . import bus_health, health_info
 from . import session as sessions
 from .config import GatewayConfig
-from .policy import Decision, Policy
+from .policy import Decision, Limits, Policy
 from .update_guard import UpdateGuard
 
 MAX_AUDIT = 500
@@ -36,10 +36,11 @@ class Gateway:
     """One gateway. ``to_bus(id, data)`` writes to the bus; ``to_network(message)`` sends a message to the peer."""
 
     def __init__(self, config: GatewayConfig, keys: dict[str, bytes] | None, to_bus: Callable[[int, bytes], None],
-                 to_network: Callable[[dict[str, Any]], None], clock: Callable[[], float], guard: UpdateGuard | None = None) -> None:
-        """``guard`` follows the firmware updates: give the same one to the gateway of every connection to one bus, as the board does not forget with the peer."""
+                 to_network: Callable[[dict[str, Any]], None], clock: Callable[[], float], guard: UpdateGuard | None = None, limits: Limits | None = None) -> None:
+        """``guard`` follows the firmware updates and ``limits`` holds the rate limits: give the same ones to the gateway of every connection to one bus, as neither the
+        board nor the bus starts again with the peer."""
         self.config = config
-        self.policy = Policy(config, guard)
+        self.policy = Policy(config, guard, limits)
         self.keys = keys or {}
         if config.session.enabled and not self.keys:
             raise sessions.KeyError_("session authentication is on but there is no key: give a key file or switch it off")
