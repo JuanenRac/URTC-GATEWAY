@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The coverage floor is raised from 78 to 81 percent (measured 81.7):** the vendored bus-health module is now tested on its own (thresholds from a section, every warning code and its order, short frames, the tap on a transport with and without a read method) and the single-setting flags of `run` (timeouts, forwarding before the key, image-header policy, remembered refusals) are tested against a configuration file.
+
 - **The gateway is tested in front of a bus that misbehaves:** seeded scenarios of the simulated bus of the shared package (frames dropped, repeated, reordered, delayed, lost in bursts, cut short, a silent bus) are put on the way to the bus and on the way back, and the tests check that what reaches the bus is made of frames the gateway let through (cut short at most), that a dangerous, unlisted or malformed frame never reaches it, and that the peer is shown only frames the bus delivered and the gateway lets out. Simulation only; a gateway that let everything through fails them. 80 more tests.
 
 - **The copy of the shared CAN identifiers and protocol is current again:** it takes the reply reason that tells a target refused by the longest pre-heat. Nothing else changes.
