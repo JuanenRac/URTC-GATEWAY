@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+- **The copy of the shared CAN identifiers and protocol is current again:** it takes the reply reason that tells a target refused by the longest pre-heat. Nothing else changes.
+
 ## [0.1.2] - Frames, reconnections and refused updates
 
 - **A new peer is not handed the frames of the bus from before it connected:** nobody reads the bus between two connections, so the adapter kept what the bus carried and the next peer received it as if it were current. The pending frames are now discarded when a connection is accepted (the serial adapter and the loopback bus both do it).

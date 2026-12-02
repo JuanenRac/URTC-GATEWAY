@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "urtc_common_version": "0.3.1",
+  "urtc_common_version": "0.3.2",
   "files": {
     "bus_health.py": {
       "from": "src/urtc_common/bus_health.py",
@@ -20,7 +20,7 @@
     },
     "urtc_protocol.py": {
       "from": "src/urtc_common/protocol.py",
-      "sha256": "2e71a42d158f2e05c2651644142d6e958b63ec25058d85a6668a4a114c454f93"
+      "sha256": "1323799bf692486490da0f49197a27c2a6199addf2a96f1cdcfe37a190c16127"
     }
   }
 }
