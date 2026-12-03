@@ -349,3 +349,13 @@ def test_run_chooses_the_record_for_a_real_bus(monkeypatch, bus, flags, expected
     monkeypatch.setattr(serve, "run", lambda config, *rest, **kw: seen.append(config.update_image.state_file))
     assert cli.cmd_run(cli.build_parser().parse_args(["run", "--bus", bus, "--no-session", *flags])) == 0
     assert seen == [str(default_state_file(bus)) if expected == "default" else expected]
+
+
+@pytest.mark.parametrize("signed", [False, True], ids=["standalone", "signed"])
+def test_a_valid_header_in_the_form_that_does_not_sit_inside_the_image_is_cut(signed):
+    raw = bytearray(plain())
+    raw[ih.EMBED_OFFSET:ih.EMBED_OFFSET + 32] = ih.make_header(bytes(raw), MAIN, (0, 8, 1, 3), signed=signed)
+    guard = UpdateGuard("accept")   # the switch for an image without a header does not matter: this one has a header, of the wrong form
+    result = run(guard, "main", bytes(raw), MAIN)
+    assert refused_at(result) is not None
+    assert "not the form that sits inside the image" in result[refused_at(result)][1].detail
