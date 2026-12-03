@@ -175,6 +175,11 @@ def test_a_rate_of_zero_that_switches_the_limit_off_is_named_in_the_warnings():
         text = " ".join(config.warnings(config_from_dict({**data, "session": {"enabled": False}})))
         assert "rate limit is OFF" in text, data
     assert "rate limit is OFF" not in " ".join(config.warnings(config_from_dict({})))
+    # a whole number no float can hold is refused too, not left to fail later
+    huge = 10 ** 400
+    for data in ({"rate": {"global_hz": huge}}, {"server": {"send_timeout_s": huge}}, {"rate": {"overrides": {"0x160": [huge, 2]}}}):
+        with pytest.raises(ConfigError):
+            config_from_dict(data)
 
 
 def test_files_saved_with_a_byte_order_mark_are_read(tmp_path):
