@@ -106,6 +106,14 @@ _CLASSES = {"whitelist": WhitelistOptions, "payload": PayloadOptions, "rate": Ra
             "update_image": UpdateImageOptions, "bus_health": BusHealthOptions}
 
 
+def _finite(value: float) -> bool:
+    """False for infinity, not-a-number and a whole number too large to be used as a float (JSON allows any size)."""
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 def _id(value: Any, where: str) -> int:
     if isinstance(value, str):
         try:
@@ -145,7 +153,7 @@ def config_from_dict(data: Any) -> GatewayConfig:
             elif isinstance(default, (int, float)):
                 if isinstance(value, bool) or not isinstance(value, (int, float)):
                     raise ConfigError(f"{name}.{key} must be a number")
-                if isinstance(value, float) and not math.isfinite(value):
+                if not _finite(value):
                     raise ConfigError(f"{name}.{key} must be a finite number")
                 if key.endswith("_burst") and value < 1:
                     raise ConfigError(f"{name}.{key} must be at least 1")
@@ -184,7 +192,7 @@ def config_from_dict(data: Any) -> GatewayConfig:
                 cleaned = {}
                 for k, v in value.items():
                     ident = _id(k, "rate.overrides")
-                    numbers = isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) for x in v)
+                    numbers = isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) and _finite(x) for x in v)
                     if not (numbers and v[0] > 0 and v[1] >= 1):
                         raise ConfigError(f"rate.overrides[{k}] must be [rate, burst], both positive: a burst of at least 1")
                     cleaned[f"0x{ident:03X}"] = [float(v[0]), float(v[1])]

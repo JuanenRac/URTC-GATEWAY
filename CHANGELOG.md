@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A whole number too large to use is refused when the configuration is read:** it used to end the gateway with a traceback, or be accepted and fail later.
+
 - **A header that is valid but not in the form that sits inside the image is tested as cut:** a standalone header and a signed header placed at the fixed offset of an image are refused with the reason that says so, whatever the switch for images without a header is set to. Two new tests.
 
 - **The coverage floor is raised from 78 to 81 percent (measured 81.7):** the vendored bus-health module is now tested on its own (thresholds from a section, every warning code and its order, short frames, the tap on a transport with and without a read method) and the single-setting flags of `run` (timeouts, forwarding before the key, image-header policy, remembered refusals) are tested against a configuration file.
