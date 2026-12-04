@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.3] - Oversized configuration numbers refused, bus-fault tests and current shared copies
+
 - **A whole number too large to use is refused when the configuration is read:** it used to end the gateway with a traceback, or be accepted and fail later.
 
 - **A header that is valid but not in the form that sits inside the image is tested as cut:** a standalone header and a signed header placed at the fixed offset of an image are refused with the reason that says so, whatever the switch for images without a header is set to. Two new tests.
