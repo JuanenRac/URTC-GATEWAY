@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Four more edges of the service are tested:** old frames are read away from a port that cannot reset, an adapter that is gone is left for the first read, a slow peer gets the whole line when there is no limit, and a peer that takes nothing is given up after the limit.
+
 ## [0.1.3] - Oversized configuration numbers refused, bus-fault tests and current shared copies
 
 - **A whole number too large to use is refused when the configuration is read:** it used to end the gateway with a traceback, or be accepted and fail later.
