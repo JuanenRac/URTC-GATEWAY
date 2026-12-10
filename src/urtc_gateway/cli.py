@@ -177,7 +177,10 @@ def cmd_run(args: argparse.Namespace) -> int:
                 print("error: session authentication is on and no key file was given (--key-file, or switch it off with --no-session)", file=sys.stderr)
                 return 2
             keys = session.load_keys(config.session.key_file)
-            if not session.key_file_is_private(config.session.key_file):
+            private = session.key_file_is_private(config.session.key_file)
+            if private is None:
+                print("WARNING: it could not be checked who else can read the key file", file=sys.stderr)
+            elif not private:
                 print("WARNING: the key file can be read by other users", file=sys.stderr)
     except (ConfigError, session.KeyError_, OSError) as error:
         print(f"error: {error}", file=sys.stderr)

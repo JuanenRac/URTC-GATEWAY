@@ -116,13 +116,14 @@ class Gateway:
         self.stats.forwarded_to_network += 1
         return decision
 
-    def bus_warnings(self, heads_on_bus: tuple[str, ...] = ()) -> list[str]:
-        """The warning codes of ``bus_health`` for the health frames heard since the last call (they are handed over). A head at another speed cannot be heard, so a bus that
+    def bus_warnings(self, heads_on_bus: tuple[str, ...] = (), consume: bool = True) -> list[str]:
+        """The warning codes of ``bus_health`` for the health frames heard since the last call that took them (``consume=False`` only looks). A head at another speed cannot be heard, so a bus that
         mixes speeds is recognised by its symptoms: error counters or bus-offs of the heads that are heard, and a head known (``bus_health.legacy_heads``) to be built for 500 kbit/s."""
         options = self.config.bus_health
         limits = bus_health.Thresholds(options.tec_warn, options.rec_warn, options.bus_off_warn, tuple(options.legacy_heads))
         frames = list(self.health_frames)
-        self.health_frames.clear()
+        if consume:
+            self.health_frames.clear()
         return bus_health.warnings(bus_health.profiles_from_frames(frames), False, heads_on_bus, limits, self.declared_rates())
 
     def declared_rates(self) -> list[int]:
@@ -131,7 +132,7 @@ class Gateway:
         return sorted(set(health_info.declared_rates(self.info_frames)), reverse=True)
 
     def summary(self) -> dict[str, Any]:
-        return {"to_bus": self.stats.forwarded_to_bus, "to_network": self.stats.forwarded_to_network, "refused": dict(self.stats.refused), "bus_warnings": self.bus_warnings(), "declared_bus_rates": self.declared_rates()}
+        return {"to_bus": self.stats.forwarded_to_bus, "to_network": self.stats.forwarded_to_network, "refused": dict(self.stats.refused), "bus_warnings": self.bus_warnings(consume=False), "declared_bus_rates": self.declared_rates()}
 
 
 def sign_message(key: bytes, nonce: bytes, peer: str, counter: int, can_id: int, data: bytes) -> dict[str, Any]:

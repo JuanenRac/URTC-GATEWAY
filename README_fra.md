@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-453-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-472-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -31,7 +31,7 @@
 |---|---|
 | Version | `0.1.3` |
 | Maturité | Ébauche |
-| Tests | 453 |
+| Tests | 472 |
 | Technologie | Python / CAN / HMAC |
 | Cible | Le PC de la personne qui l'utilise |
 | Sur matériel réel | Simulé seulement : testé avec des émulateurs, des doubles de test ou des simulateurs ; aucune exécution sur du matériel réel n'est consignée pour cette version |
@@ -121,6 +121,8 @@ Chaque protection est activée par défaut et chacune peut être désactivée, d
 | Réseau ouvert | `server.allow_open_network` | `--allow-open-network` | écouter sur une adresse non locale sans clé de session est refusé sauf demande explicite |
 | Délai d'envoi | `server.send_timeout_s` | - | un message vers le pair qui ne peut pas être écrit pendant ce temps (30 secondes par défaut, 0 pour aucune limite) met fin à la connexion |
 | Délai d'authentification | `server.auth_timeout_s` | - | avec les sessions, un pair qui n'a envoyé aucun message valide dans ce délai (30 secondes par défaut, 0 pour aucune limite) est déconnecté |
+| Délai quand quelqu'un attend | `server.auth_timeout_waiting_s` | - | avec les sessions, tant qu'une autre connexion attend la place, un pair qui n'a pas prouvé sa clé est déconnecté au bout de 3 secondes (0 pour ne pas raccourcir le délai) |
+| Alertes pendant la connexion | `bus_health.report_every_s`, `.report_to_peer` | - | les alertes du bus sont écrites dans le journal quand elles changent, vérifiées toutes les 10 secondes (0 seulement à la fin) ; envoyées au pair seulement sur demande (désactivé par défaut) |
 | Délai d'inactivité | `server.idle_timeout_s` | - | un pair qui n'a rien envoyé pendant ce délai est déconnecté (0 pour aucune limite, valeur par défaut) |
 | File vers le pair | `server.send_queue` | - | les trames du bus attendent dans une file de cette taille un écrivain à elles, si bien qu'un pair qui lit lentement coûte les plus anciennes trames et non le lecteur du bus (0 écrit chaque trame tout de suite, valeur par défaut) ; chaque trame abandonnée est comptée comme `out_slow_peer` ; seulement dans le fichier |
 | Bus avant la clé | `server.forward_bus_before_auth` | - | avec les sessions, les trames du bus ne sont montrées à un pair qu'après la preuve de sa clé ; `true` les montre dès le début (désactivé par défaut) |

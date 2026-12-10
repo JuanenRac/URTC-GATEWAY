@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-453-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-472-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -31,7 +31,7 @@
 |---|---|
 | バージョン | `0.1.3` |
 | 成熟度 | 足場段階 |
-| テスト | 453 |
+| テスト | 472 |
 | 技術 | Python / CAN / HMAC |
 | 対象 | 利用者の PC |
 | 実機での確認 | シミュレーションのみ：エミュレーター、模擬部品、シミュレーターで試験済み。このバージョンについて実機での動作記録はありません |
@@ -121,6 +121,8 @@ URTC リポジトリの脅威モデルは、設置環境でバスを閉じてお
 | オープンネットワーク | `server.allow_open_network` | `--allow-open-network` | セッション鍵なしでローカル以外のアドレスで待ち受けることは、求めない限り拒否されます |
 | 送信タイムアウト | `server.send_timeout_s` | - | この時間（既定は 30 秒、0 で無制限）書き込めないピア宛てのメッセージは、接続を終了させます |
 | 認証の期限 | `server.auth_timeout_s` | - | セッションを使う場合、この時間（既定は 30 秒、0 で無制限）内に有効なメッセージを 1 つも送らないピアは切断されます |
+| 待機がある場合の期限 | `server.auth_timeout_waiting_s` | - | セッションを使う場合、別の接続が順番を待っている間は、鍵を証明していないピアは 3 秒で切断されます（0 で期限を短縮しない） |
+| 接続中の警告 | `bus_health.report_every_s`、`.report_to_peer` | - | バスの警告は 10 秒ごとに確認し、変化したときにログに書きます（0 は終了時のみ）。ピアへの送信は指定した場合のみです（既定はオフ） |
 | アイドル期限 | `server.idle_timeout_s` | - | この時間のあいだ何も送らないピアは切断されます（0 で無制限、これが既定） |
 | ピア向けのキュー | `server.send_queue` | - | バスのフレームはこのサイズのキューで専用の書き込み役を待つので、読むのが遅いピアのために犠牲になるのはバスの読み取りではなく最も古いフレームです（0 は各フレームをすぐ書き込み、これが既定）。捨てたフレームはすべて `out_slow_peer` として数えます。ファイルでのみ指定 |
 | 鍵の前のバス | `server.forward_bus_before_auth` | - | セッションを使う場合、バスのフレームはピアが鍵を証明した後でのみ見せます。`true` にすると最初から見せます（既定はオフ） |

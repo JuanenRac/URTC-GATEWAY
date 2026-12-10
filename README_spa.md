@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-453-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-472-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -31,7 +31,7 @@
 |---|---|
 | Versión | `0.1.3` |
 | Madurez | Andamiaje |
-| Tests | 453 |
+| Tests | 472 |
 | Tecnología | Python / CAN / HMAC |
 | Destino | El PC de quien lo usa |
 | En hardware real | Solo simulado: probado con emuladores, dobles de prueba o simuladores; no consta ninguna ejecución en hardware real para esta versión |
@@ -121,6 +121,8 @@ Cada protección está activada por defecto y cualquiera puede desactivarse, en 
 | Red abierta | `server.allow_open_network` | `--allow-open-network` | escuchar en una dirección no local sin clave de sesión se rechaza salvo que se pida |
 | Tiempo de envío | `server.send_timeout_s` | - | un mensaje hacia el interlocutor que no se puede escribir durante este tiempo (30 segundos por defecto, 0 para sin límite) termina la conexión |
 | Plazo de autenticación | `server.auth_timeout_s` | - | con sesiones, un interlocutor que no ha enviado ningún mensaje válido en este tiempo (30 segundos por defecto, 0 para sin límite) se desconecta |
+| Plazo cuando alguien espera | `server.auth_timeout_waiting_s` | - | con sesiones, mientras otra conexión espera el sitio, un interlocutor que no ha demostrado su clave se desconecta a los 3 segundos (0 para no acortar el plazo) |
+| Avisos durante la conexión | `bus_health.report_every_s`, `.report_to_peer` | - | los avisos del bus se escriben en el registro cuando cambian, mirándolos cada 10 segundos (0 solo al final); al interlocutor se le envían solo si se pide (apagado por defecto) |
 | Plazo de inactividad | `server.idle_timeout_s` | - | un interlocutor que no ha enviado nada en este tiempo se desconecta (0 para sin límite, el valor por defecto) |
 | Cola hacia el interlocutor | `server.send_queue` | - | las tramas del bus esperan en una cola de este tamaño a un escritor propio, de modo que un interlocutor que lee despacio cuesta las tramas más antiguas y no el lector del bus (0 escribe cada trama al instante, el valor por defecto); cada trama descartada se cuenta como `out_slow_peer`; solo en el fichero |
 | Bus antes de la clave | `server.forward_bus_before_auth` | - | con sesiones, las tramas del bus solo se muestran a un interlocutor después de que demuestre su clave; `true` se las muestra desde el principio (desactivado por defecto) |

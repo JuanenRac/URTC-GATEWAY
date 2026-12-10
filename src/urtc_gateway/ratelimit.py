@@ -16,12 +16,16 @@ class TokenBucket:
         self.tokens = float(burst)
         self.last_s: float | None = None
 
-    def allow(self, now_s: float) -> bool:
+    def ready(self, now_s: float) -> bool:
+        """Refill up to now and say whether there is a token to take; nothing is taken."""
         if self.last_s is not None:
             elapsed = max(0.0, now_s - self.last_s)
             self.tokens = min(self.burst, self.tokens + elapsed * self.rate_hz)
         self.last_s = now_s
-        if self.tokens >= 1.0:
+        return self.tokens >= 1.0
+
+    def allow(self, now_s: float) -> bool:
+        if self.ready(now_s):
             self.tokens -= 1.0
             return True
         return False
@@ -42,7 +46,9 @@ class RateLimiter:
         if bucket is None:
             rate, burst = self.overrides.get(can_id, self.default)
             bucket = self.buckets[can_id] = TokenBucket(rate, burst)
-        # the identifier is asked first, so a flood of one identifier does not use up the tokens of the others
-        if not bucket.allow(now_s):
+        # the identifier is asked first, so a flood of one identifier does not use up the tokens of the others; and both are asked before either is spent,
+        # so a frame the whole link cannot take now costs its identifier nothing
+        if not bucket.ready(now_s) or not self.global_bucket.ready(now_s):
             return False
+        bucket.allow(now_s)
         return self.global_bucket.allow(now_s)

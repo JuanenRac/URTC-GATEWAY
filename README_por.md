@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-453-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-472-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -31,7 +31,7 @@
 |---|---|
 | Versão | `0.1.3` |
 | Maturidade | Estrutura inicial |
-| Testes | 453 |
+| Testes | 472 |
 | Tecnologia | Python / CAN / HMAC |
 | Destino | O PC de quem o usa |
 | Em hardware real | Só simulado: testado com emuladores, dublês de teste ou simuladores; não há registo de execução em hardware real para esta versão |
@@ -121,6 +121,8 @@ Cada proteção está ativada por omissão e qualquer uma pode ser desativada, n
 | Rede aberta | `server.allow_open_network` | `--allow-open-network` | escutar num endereço não local sem chave de sessão é recusado, salvo se for pedido |
 | Tempo de envio | `server.send_timeout_s` | - | uma mensagem para o par que não pode ser escrita durante este tempo (30 segundos por omissão, 0 para sem limite) termina a ligação |
 | Prazo de autenticação | `server.auth_timeout_s` | - | com sessões, um par que não enviou nenhuma mensagem válida dentro deste tempo (30 segundos por omissão, 0 para sem limite) é desligado |
+| Prazo quando alguém está à espera | `server.auth_timeout_waiting_s` | - | com sessões, enquanto outra ligação espera pelo lugar, um par que não provou a sua chave é desligado ao fim de 3 segundos (0 para não encurtar o prazo) |
+| Avisos durante a ligação | `bus_health.report_every_s`, `.report_to_peer` | - | os avisos do barramento são escritos no registo quando mudam, verificados a cada 10 segundos (0 só no fim); enviados ao par apenas se for pedido (desligado por omissão) |
 | Prazo de inatividade | `server.idle_timeout_s` | - | um par que não enviou nada durante este tempo é desligado (0 para sem limite, o valor por omissão) |
 | Fila para o par | `server.send_queue` | - | as tramas do barramento esperam numa fila deste tamanho por um escritor próprio, pelo que um par que lê devagar custa as tramas mais antigas e não o leitor do barramento (0 escreve cada trama de imediato, o valor por omissão); cada trama descartada é contada como `out_slow_peer`; só no ficheiro |
 | Barramento antes da chave | `server.forward_bus_before_auth` | - | com sessões, as tramas do barramento só são mostradas a um par depois de ele provar a sua chave; `true` mostra-as desde o início (desativado por omissão) |

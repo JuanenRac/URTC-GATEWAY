@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-453-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-472-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -31,7 +31,7 @@
 |---|---|
 | Version | `0.1.3` |
 | Maturity | Scaffolding |
-| Tests | 453 |
+| Tests | 472 |
 | Stack | Python / CAN / HMAC |
 | Target | The PC of the person using it |
 | On real hardware | Simulated only: tested against emulators, fakes or simulators; no run on real hardware is recorded for this version |
@@ -121,6 +121,8 @@ Every protection is on by default and every one can be switched off, in a JSON c
 | Open network | `server.allow_open_network` | `--allow-open-network` | listening on a non-local address without a session key is refused unless asked for |
 | Send timeout | `server.send_timeout_s` | - | a message towards the peer that cannot be written for this long (30 seconds by default, 0 for no limit) ends the connection |
 | Authentication deadline | `server.auth_timeout_s` | - | with sessions, a peer that has not sent one valid message within this time (30 seconds by default, 0 for no limit) is disconnected |
+| Deadline while somebody waits | `server.auth_timeout_waiting_s` | - | with sessions, while another connection waits for the place, a peer that has not proved its key is disconnected after 3 seconds (0 for no shorter limit) |
+| Warnings during a connection | `bus_health.report_every_s`, `.report_to_peer` | - | the warnings of the bus are written to the log when they change, looked at every 10 seconds (0 only at the end); sent to the peer too only if asked (off by default) |
 | Idle deadline | `server.idle_timeout_s` | - | a peer that has sent nothing for this long is disconnected (0 for no limit, the default) |
 | Queue towards the peer | `server.send_queue` | - | frames of the bus wait in a queue of this size for a writer of their own, so a peer that reads slowly costs the oldest frames and not the bus reader (0 writes each frame at once, the default); every dropped frame is counted as `out_slow_peer`; only in the file |
 | Bus before the key | `server.forward_bus_before_auth` | - | with sessions, frames of the bus are shown to a peer only after it proved its key; `true` shows them from the start (off by default) |

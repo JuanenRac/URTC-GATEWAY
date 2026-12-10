@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-453-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-472-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -31,7 +31,7 @@
 |---|---|
 | Version | `0.1.3` |
 | Reifegrad | Gerüst |
-| Tests | 453 |
+| Tests | 472 |
 | Technik | Python / CAN / HMAC |
 | Ziel | Der PC der Person, die es benutzt |
 | Auf echter Hardware | Nur simuliert: gegen Emulatoren, Attrappen oder Simulatoren getestet; für diese Version ist kein Lauf auf echter Hardware vermerkt |
@@ -121,6 +121,8 @@ Jede Schutzfunktion ist standardmäßig aktiv und jede lässt sich abschalten, i
 | Offenes Netz | `server.allow_open_network` | `--allow-open-network` | das Lauschen auf einer nicht lokalen Adresse ohne Sitzungsschlüssel wird abgelehnt, außer es wird verlangt |
 | Sendezeitlimit | `server.send_timeout_s` | - | eine Nachricht an den Teilnehmer, die so lange nicht geschrieben werden kann (standardmäßig 30 Sekunden, 0 für kein Limit), beendet die Verbindung |
 | Frist für die Anmeldung | `server.auth_timeout_s` | - | mit Sitzungen wird ein Teilnehmer, der in dieser Zeit keine gültige Nachricht gesendet hat (standardmäßig 30 Sekunden, 0 für kein Limit), getrennt |
+| Frist, wenn jemand wartet | `server.auth_timeout_waiting_s` | - | mit Sitzungen wird, solange eine andere Verbindung auf den Platz wartet, ein Teilnehmer ohne nachgewiesenen Schlüssel nach 3 Sekunden getrennt (0 für keine kürzere Frist) |
+| Warnungen während der Verbindung | `bus_health.report_every_s`, `.report_to_peer` | - | die Warnungen des Busses werden ins Protokoll geschrieben, wenn sie sich ändern, geprüft alle 10 Sekunden (0 nur am Ende); an den Teilnehmer nur auf Wunsch (standardmäßig aus) |
 | Frist für Inaktivität | `server.idle_timeout_s` | - | ein Teilnehmer, der in dieser Zeit nichts gesendet hat, wird getrennt (0 für kein Limit, der Standard) |
 | Warteschlange zum Teilnehmer | `server.send_queue` | - | die Frames des Busses warten in einer Warteschlange dieser Größe auf einen eigenen Schreiber, sodass ein Teilnehmer, der langsam liest, die ältesten Frames kostet und nicht den Busleser (0 schreibt jeden Frame sofort, der Standard); jeder verworfene Frame wird als `out_slow_peer` gezählt; nur in der Datei |
 | Bus vor dem Schlüssel | `server.forward_bus_before_auth` | - | mit Sitzungen werden Frames des Busses einem Teilnehmer erst gezeigt, nachdem er seinen Schlüssel nachgewiesen hat; `true` zeigt sie von Anfang an (standardmäßig aus) |

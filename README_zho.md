@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-453-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-472-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -31,7 +31,7 @@
 |---|---|
 | 版本 | `0.1.3` |
 | 成熟度 | 雏形 |
-| 测试 | 453 |
+| 测试 | 472 |
 | 技术栈 | Python / CAN / HMAC |
 | 目标 | 使用者的电脑 |
 | 真实硬件 | 仅模拟：使用模拟器、替身或仿真测试；此版本没有在真实硬件上运行的记录 |
@@ -121,6 +121,8 @@ URTC 仓库的威胁模型指出：如果安装环境无法保持总线封闭，
 | 开放网络 | `server.allow_open_network` | `--allow-open-network` | 没有会话密钥时监听非本地地址会被拒绝，除非明确要求 |
 | 发送超时 | `server.send_timeout_s` | - | 发往对端的消息若在此时间内无法写出（默认 30 秒，0 表示不限制），则结束该连接 |
 | 认证期限 | `server.auth_timeout_s` | - | 启用会话时，在此时间内（默认 30 秒，0 表示不限制）没有发送任何有效消息的对端会被断开 |
+| 有人等待时的期限 | `server.auth_timeout_waiting_s` | - | 启用会话时，当另一个连接在等待位置时，未证明其密钥的对端会在 3 秒后被断开（0 表示不缩短期限） |
+| 连接期间的警告 | `bus_health.report_every_s`、`.report_to_peer` | - | 总线警告每 10 秒检查一次，发生变化时写入日志（0 表示仅在结束时）；仅在要求时才发送给对端（默认关闭） |
 | 空闲期限 | `server.idle_timeout_s` | - | 在此时间内没有发送任何内容的对端会被断开（0 表示不限制，默认值） |
 | 发往对端的队列 | `server.send_queue` | - | 总线帧在这个大小的队列中等待专用的写入线程，因此读得慢的对端损失的是最旧的帧，而不是总线读取（0 表示每帧立即写入，默认值）；每个被丢弃的帧都计为 `out_slow_peer`；仅在文件中设置 |
 | 密钥之前的总线 | `server.forward_bus_before_auth` | - | 启用会话时，总线帧只有在对端证明其密钥之后才会展示给它；`true` 则从一开始就展示（默认关闭） |

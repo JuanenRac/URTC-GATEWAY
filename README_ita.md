@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.3-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-453-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-472-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -31,7 +31,7 @@
 |---|---|
 | Versione | `0.1.3` |
 | Maturità | Impalcatura |
-| Test | 453 |
+| Test | 472 |
 | Tecnologia | Python / CAN / HMAC |
 | Destinazione | Il PC di chi lo usa |
 | Su hardware reale | Solo simulato: provato con emulatori, test double o simulatori; per questa versione non risulta alcuna esecuzione su hardware reale |
@@ -121,6 +121,8 @@ Ogni protezione è attiva per impostazione predefinita e ognuna può essere disa
 | Rete aperta | `server.allow_open_network` | `--allow-open-network` | l'ascolto su un indirizzo non locale senza chiave di sessione viene rifiutato salvo richiesta esplicita |
 | Timeout di invio | `server.send_timeout_s` | - | un messaggio verso il peer che non può essere scritto per questo tempo (30 secondi per impostazione predefinita, 0 per nessun limite) chiude la connessione |
 | Termine di autenticazione | `server.auth_timeout_s` | - | con le sessioni, un peer che non ha inviato alcun messaggio valido entro questo tempo (30 secondi per impostazione predefinita, 0 per nessun limite) viene disconnesso |
+| Termine quando qualcuno aspetta | `server.auth_timeout_waiting_s` | - | con le sessioni, mentre un'altra connessione aspetta il posto, un peer che non ha dimostrato la sua chiave viene disconnesso dopo 3 secondi (0 per non accorciare il termine) |
+| Avvisi durante la connessione | `bus_health.report_every_s`, `.report_to_peer` | - | gli avvisi del bus vengono scritti nel registro quando cambiano, controllati ogni 10 secondi (0 solo alla fine); inviati al peer solo se richiesto (disattivato per impostazione predefinita) |
 | Termine di inattività | `server.idle_timeout_s` | - | un peer che non ha inviato nulla per questo tempo viene disconnesso (0 per nessun limite, il valore predefinito) |
 | Coda verso il peer | `server.send_queue` | - | i frame del bus attendono in una coda di questa dimensione uno scrittore proprio, così un peer che legge lentamente costa i frame più vecchi e non il lettore del bus (0 scrive ogni frame subito, il valore predefinito); ogni frame scartato è contato come `out_slow_peer`; solo nel file |
 | Bus prima della chiave | `server.forward_bus_before_auth` | - | con le sessioni, i frame del bus vengono mostrati a un peer solo dopo che ha dimostrato la sua chiave; `true` li mostra fin dall'inizio (disattivato per impostazione predefinita) |

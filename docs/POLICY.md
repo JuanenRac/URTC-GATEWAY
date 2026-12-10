@@ -15,6 +15,8 @@ Every protection is **on by default** and every one can be switched off, in the 
 | Open network | `server.allow_open_network` | (default) | `--allow-open-network` | listening on a non-local address without a session key is refused unless asked for |
 | Send timeout | `server.send_timeout_s` | (default) | `--send-timeout S` | a message towards the peer that cannot be written for this long (30 s by default, 0 = no limit) ends the connection |
 | Authentication deadline | `server.auth_timeout_s` | (default) | `--auth-timeout S` | with sessions, a peer that has not sent one valid message within this time (30 s by default, 0 = no limit) is disconnected |
+| Deadline while somebody waits | `server.auth_timeout_waiting_s` | (default) | (file only) | with sessions, while another connection is waiting for the place, a peer that has not proved its key is disconnected after this time (3 s by default, 0 = only the authentication deadline) |
+| Warnings of the bus | `bus_health.report_every_s`, `bus_health.report_to_peer` | (default) | (file only) | during a connection the warnings of the bus are looked at this often (10 s by default, 0 = only at the end) and written to the log when they change; with `report_to_peer` (off by default) the peer also gets `{"type": "bus_warnings", "warnings": [...]}` |
 | Idle deadline | `server.idle_timeout_s` | (default) | (file only) | a peer that has sent nothing for this long is disconnected (0 = no limit, the default) |
 | Queue towards the peer | `server.send_queue` | (default) | (file only) | frames of the bus wait in a queue of this size for a writer of their own, so a peer that reads slowly costs the oldest frames and not the bus reader (0 = written at once, the default); every dropped frame is counted as `out_slow_peer` |
 | Bus before the key | `server.forward_bus_before_auth` | `--no-forward-bus-before-auth` | `--forward-bus-before-auth` | with sessions, frames of the bus are shown to a peer only after it proved its key; `true` shows them from the start (off by default) |
@@ -52,6 +54,10 @@ When a peer connects, the gateway sends `{"type": "hello", "nonce": "<hex>", "se
 ```
 
 `mac` is the first 16 bytes of HMAC-SHA256, with the key of the peer, over `urtc-gw/1|<nonce>|<counter>|<id as three hex digits>|<data as hex>`. The counter has to grow with every message of the connection; the nonce is new for every connection, so a recorded message is useless later and elsewhere. A connection has one peer. The gateway answers a refused message with `{"type": "refused", "code": "<reason>"}` and sends the frames of the bus as `{"type": "frame", "id": ..., "data": "<hex>"}`.
+
+When it starts, the gateway warns if other users can read the key file: by its mode, or on Windows by its access list (and says so if it could not check).
+
+A serial adapter that answers an error to the bit rate or to the order to open the channel stops the program with a message; one that answers nothing is taken as it is.
 
 `urtc-gateway keygen FILE PEER [PEER ...]` writes a key file with a new random key for each peer (readable by its owner only, never over an existing file) and does not show the keys. Give each peer only its own line.
 

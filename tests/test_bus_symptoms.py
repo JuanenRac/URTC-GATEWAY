@@ -29,7 +29,7 @@ def make(config: GatewayConfig | None = None) -> tuple[Gateway, list]:
 def test_the_default_section_has_the_thresholds_of_the_shared_module_and_is_written_with_the_rest():
     options = GatewayConfig().bus_health
     assert (options.tec_warn, options.rec_warn, options.bus_off_warn, options.legacy_heads) == (96, 96, 1, [])
-    assert config_to_dict(GatewayConfig())["bus_health"] == {"tec_warn": 96, "rec_warn": 96, "bus_off_warn": 1, "legacy_heads": []}
+    assert config_to_dict(GatewayConfig())["bus_health"] == {"tec_warn": 96, "rec_warn": 96, "bus_off_warn": 1, "legacy_heads": [], "report_every_s": 10.0, "report_to_peer": False}
 
 
 def test_the_thresholds_and_the_legacy_heads_come_from_the_configuration_file():

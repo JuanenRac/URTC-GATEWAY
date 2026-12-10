@@ -5,14 +5,15 @@
 # =============================================================================
 """The ends of the gateway: a TCP port with one JSON object per line towards the network, and a bus port (SLCAN serial adapter, or a loopback).
 
-One peer is served at a time: the robot controller. A second connection waits until the first one closes. A line longer than
-``MAX_LINE`` bytes ends the connection. Nothing here has been run against a real adapter.
+One peer is served at a time: the robot controller. A second connection waits until the first one closes; a peer that has not proved its key gives the place up
+sooner when somebody is waiting. A line longer than ``MAX_LINE`` bytes ends the connection. Nothing here has been run against a real adapter.
 """
 from __future__ import annotations
 
 import json
 import queue
 import re
+import select
 import socket
 import threading
 import time
@@ -26,6 +27,7 @@ from .urtc_protocol import BITRATE as BUS_BITRATE
 
 MAX_LINE = 4096
 MAX_SERIAL_LINE = 128    # the longest line of a frame is about 25 characters; more without a line end is noise
+SLCAN_ANSWER_S = 0.3     # how long an adapter is given to answer a setup command
 # "tIIIL" + the data, and after it only the four digits of the time stamp that some adapters add
 _SLCAN_FRAME = re.compile(r"t([0-7][0-9A-Fa-f]{2})([0-8])((?:[0-9A-Fa-f]{2}){0,10})")
 
@@ -96,8 +98,28 @@ class SerialSlcanBus:
             self._port = serial.Serial(port, baudrate, timeout=0.05)
         self._buffer = b""
         self._lock = threading.Lock()
-        for command in ("C", self.BITRATE_CODES[bitrate], "O"):
+        self._port.write(b"C\r")        # an adapter that was closed already may answer this with an error: that is fine
+        self._answer()
+        reset = getattr(self._port, "reset_input_buffer", None)
+        if reset is not None:
+            reset()
+        for command, what in ((self.BITRATE_CODES[bitrate], f"the bit rate {bitrate}"), ("O", "to open the channel")):
             self._port.write(command.encode("ascii") + b"\r")
+            if self._answer() == b"\a":
+                self._port.close()
+                raise RuntimeError(f"the adapter on {port} refused {what} (it answered an error to {command!r}): it would go on with whatever it had before")
+
+    def _answer(self) -> bytes:
+        """The end of the answer of the adapter to a setup command: carriage return (done), BEL (refused), or nothing when it says neither in time (some
+        adapters and the virtual board stay silent). One byte at a time, so nothing that follows the answer is taken."""
+        deadline = time.monotonic() + SLCAN_ANSWER_S
+        while time.monotonic() < deadline:
+            byte = self._port.read(1)
+            if byte in (b"\r", b"\a"):
+                return byte
+            if not byte:
+                time.sleep(0.01)      # a port that does not block on an empty read must not turn the wait into a busy loop
+        return b""
 
     def send(self, can_id: int, data: bytes) -> None:
         line = f"t{can_id:03X}{len(data)}{data.hex().upper()}\r".encode("ascii")
@@ -178,13 +200,24 @@ def _lines(conn: socket.socket, stop: threading.Event, give_up=lambda: False):
             return
 
 
-def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: threading.Event, log=lambda text: None) -> None:
-    """Serve one peer until it closes, or the stop event is set. The bus reader runs beside the line reader."""
+def _connection_waiting(server: socket.socket) -> bool:
+    """True when a connection is waiting to be accepted."""
+    try:
+        return bool(select.select([server], [], [], 0)[0])
+    except (OSError, ValueError, TypeError):
+        return False
+
+
+def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: threading.Event, log=lambda text: None, waiting=lambda: False) -> None:
+    """Serve one peer until it closes, or the stop event is set. The bus reader runs beside the line reader. ``waiting()`` says whether another connection wants the place."""
     send_lock = threading.Lock()
     config = getattr(gateway, "config", None)
     send_limit = float(getattr(getattr(config, "server", None), "send_timeout_s", 0.0))
     sessions_on = bool(getattr(getattr(config, "session", None), "enabled", False))
     auth_limit = float(getattr(getattr(config, "server", None), "auth_timeout_s", 0.0)) if sessions_on else 0.0
+    waiting_limit = float(getattr(getattr(config, "server", None), "auth_timeout_waiting_s", 0.0)) if sessions_on else 0.0
+    report_every = float(getattr(getattr(config, "bus_health", None), "report_every_s", 0.0))
+    report_to_peer = bool(getattr(getattr(config, "bus_health", None), "report_to_peer", False))
     conn.settimeout(POLL_S)         # a write is attempted in short steps, so that a peer that stops reading is noticed after ``send_limit``
     idle_limit = float(getattr(getattr(config, "server", None), "idle_timeout_s", 0.0))
     started = time.monotonic()
@@ -240,8 +273,29 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
                 done.set()      # as for the bus reader: the connection cannot go on, and the line reader gives up too
                 return
 
+    reported: list[str] = []
+
+    def report_bus() -> None:
+        """Say the warnings of the bus while the connection lasts, each time they change. Looking takes nothing away from the summary at the end."""
+        codes = gateway.bus_warnings(consume=False)
+        if codes == reported:
+            return
+        reported[:] = codes
+        log("bus warnings: " + (", ".join(codes) if codes else "none any more"))
+        if report_to_peer and gateway.authenticated:
+            to_network({"type": "bus_warnings", "warnings": codes})
+
     def bus_reader() -> None:
+        next_report = time.monotonic() + report_every
         while not done.is_set() and not stop.is_set():
+            if report_every > 0 and time.monotonic() >= next_report:
+                next_report = time.monotonic() + report_every
+                try:
+                    report_bus()
+                except OSError as error:
+                    log(f"peer lost while writing to it: {error.__class__.__name__}")
+                    done.set()
+                    return
             try:
                 frame = bus.recv(0.1)
             except OSError as error:       # the adapter was unplugged or its port failed
@@ -267,6 +321,9 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
                 return True
             if auth_limit > 0 and not getattr(gateway, "authenticated", True) and time.monotonic() - started >= auth_limit:
                 log(f"peer disconnected: it did not prove its key within {auth_limit:g} s")
+                return True
+            if waiting_limit > 0 and not getattr(gateway, "authenticated", True) and time.monotonic() - started >= waiting_limit and waiting():
+                log(f"peer disconnected: it did not prove its key within {waiting_limit:g} s and another connection is waiting")
                 return True
             if idle_limit > 0 and time.monotonic() - last_heard[0] >= idle_limit:
                 log(f"peer disconnected: it sent nothing for {idle_limit:g} s")
@@ -298,7 +355,7 @@ def run(config: GatewayConfig, keys: dict[str, bytes] | None, bus: Bus, stop: th
     server = socket.socket(socket.AF_INET6 if ":" in config.server.host else socket.AF_INET, socket.SOCK_STREAM)
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     server.bind((config.server.host, config.server.port))
-    server.listen(1)
+    server.listen(4)       # a few may wait for the place; who holds it without a key gives it up after auth_timeout_waiting_s
     server.settimeout(0.2)
     if bound is not None:
         bound.append(server.getsockname()[1])
@@ -330,7 +387,7 @@ def run(config: GatewayConfig, keys: dict[str, bytes] | None, bus: Bus, stop: th
             gateway = Gateway(config, keys, bus.send, lambda m: None, time.monotonic, guard, limits)
             try:
                 with conn:
-                    serve_connection(conn, gateway, bus, stop, log)
+                    serve_connection(conn, gateway, bus, stop, log, lambda: _connection_waiting(server))
             except OSError as error:
                 dropped += 1
                 log(f"connection ended by {error.__class__.__name__}; {dropped} connections dropped")

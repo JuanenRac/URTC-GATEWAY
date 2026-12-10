@@ -75,6 +75,8 @@ class BusHealthOptions:
     rec_warn: int = 96                        # the same for the receive error counter
     bus_off_warn: int = 1                     # the number of bus-offs of a head from which the bus is said to be in trouble
     legacy_heads: list[str] = field(default_factory=list)   # names or serial numbers of the heads built for 500 kbit/s
+    report_every_s: float = 10.0              # during a connection the warnings are looked at this often and written to the log when they change (0 = only when the connection closes)
+    report_to_peer: bool = False              # also send them to the peer, as {"type": "bus_warnings", "warnings": [...]}, once it has proved its key
 
 
 @dataclass
@@ -84,6 +86,7 @@ class ServerOptions:
     allow_open_network: bool = False          # listen on a non-local address even without a session key
     send_timeout_s: float = 30.0              # a message towards the peer that cannot be written for this long ends the connection (0 = no limit)
     auth_timeout_s: float = 30.0              # with sessions: a peer that has not sent one valid message by then is disconnected (0 = no limit)
+    auth_timeout_waiting_s: float = 3.0       # with sessions: the same, but shorter, while another connection is waiting for the place (0 = only auth_timeout_s)
     idle_timeout_s: float = 0.0               # a peer that has sent nothing for this long is disconnected (0 = no limit, as before)
     forward_bus_before_auth: bool = False     # with sessions: frames of the bus go to a peer only after it proved its key (true = from the start, as before)
     send_queue: int = 0                       # frames of the bus wait in a queue of this size for a writer of their own (0 = written at once by the bus reader, as before); when it is full the oldest frame is dropped and counted
@@ -167,7 +170,7 @@ def config_from_dict(data: Any) -> GatewayConfig:
                     raise ConfigError("server.send_queue must be a whole number, 0 or more")
                 if key == "port" and not 0 <= value <= 65535:
                     raise ConfigError("server.port must be 0 (the system chooses) to 65535")
-                if name == "bus_health" and (isinstance(value, float) or not 1 <= value <= 255):
+                if name == "bus_health" and key != "report_every_s" and (isinstance(value, float) or not 1 <= value <= 255):
                     raise ConfigError(f"bus_health.{key} must be a whole number from 1 to 255")
             elif isinstance(default, str):
                 if not isinstance(value, str):
@@ -254,6 +257,8 @@ def warnings(config: GatewayConfig) -> list[str]:
         out.append("the send timeout is OFF: a peer that stops reading can hold the gateway on one write for as long as it likes")
     if config.session.enabled and config.server.auth_timeout_s == 0:
         out.append("the authentication deadline is OFF: a peer can stay connected without ever proving its key")
+    if config.session.enabled and config.server.auth_timeout_waiting_s == 0:
+        out.append("the shorter authentication deadline is OFF: a peer that never proves its key can keep others waiting for the whole of auth_timeout_s, again and again")
     if config.session.enabled and config.server.forward_bus_before_auth:
         out.append("frames of the bus are forwarded to a peer before it has proved its key")
     if config.server.host not in ("127.0.0.1", "::1", "localhost") and not config.session.enabled:

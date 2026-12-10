@@ -79,6 +79,7 @@ def test_an_adapter_time_stamp_after_the_data_is_accepted(serial_bus):
 
 
 def test_lines_already_received_are_handed_out_without_waiting_for_the_port(serial_bus):
+    serial_bus._port.reads = 0      # opening the adapter reads its answers; only what follows is counted here
     serial_bus._port.to_read = b"".join(b"t16110%X\r" % n for n in range(8))
     assert [serial_bus.recv(0.5)[1][0] for _ in range(8)] == list(range(8))
     assert serial_bus._port.reads <= 2 and serial_bus._buffer == b""

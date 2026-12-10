@@ -12,7 +12,7 @@ recorded frame is useless later and on another connection. This authenticates th
 secret), and it does not stop a peer that holds the key and misbehaves, which is what the identifier list and the rate limit are for.
 
 A key file has one key per line: ``<peer name> <64 hexadecimal digits>``; a line starting with ``#`` is a comment. The file should be
-readable by its owner only; the gateway says so when it is not (on systems that have file modes). A key is never printed.
+readable by its owner only; the gateway says so when it is not (by the file mode, or the access list on Windows). A key is never printed.
 """
 from __future__ import annotations
 
@@ -71,10 +71,73 @@ def load_keys(path: str | Path) -> dict[str, bytes]:
     return keys
 
 
-def key_file_is_private(path: str | Path) -> bool:
-    """False when other users can read the file (checked only where the system has file modes)."""
-    if os.name == "nt":
+# Windows groups that stand for "other people": Everyone, Users, Authenticated Users, Interactive, Guests, Anonymous, Domain Users (SDDL aliases and numbers).
+_OTHERS = frozenset({"WD", "BU", "AU", "IU", "BG", "AN", "DU", "S-1-1-0", "S-1-5-11", "S-1-5-4", "S-1-5-7", "S-1-5-32-545", "S-1-5-32-546"})
+_ACE = re.compile(r"\(([^()]*)\)")
+
+
+def _grants_read(rights: str) -> bool:
+    if rights.lower().startswith("0x"):
+        return bool(int(rights, 16) & 0x90000001)      # read data, generic read, generic all
+    pairs = {rights[i:i + 2] for i in range(0, len(rights), 2)}
+    return bool(pairs & {"FA", "FR", "GA", "GR", "CC"})
+
+
+def sddl_lets_others_read(sddl: str) -> bool:
+    """True when the access list of a security descriptor (its SDDL text) lets one of the groups of other people read the file. A missing list lets everybody."""
+    start = sddl.find("D:")
+    if start < 0:
         return True
+    dacl = sddl[start + 2:].split("S:", 1)[0]
+    if "NO_ACCESS_CONTROL" in dacl:
+        return True
+    for entry in _ACE.findall(dacl):
+        fields_ = entry.split(";")
+        if len(fields_) < 6:
+            continue
+        kind, flags, rights, trustee = fields_[0], fields_[1], fields_[2], fields_[5]
+        if kind == "A" and "IO" not in flags and trustee in _OTHERS and _grants_read(rights):
+            return True
+    return False
+
+
+def _windows_sddl(path: str) -> str:
+    """The access list of a file as SDDL text (Windows only; raises OSError when it cannot be read)."""
+    import ctypes  # noqa: PLC0415
+    from ctypes import wintypes  # noqa: PLC0415
+
+    advapi = ctypes.WinDLL("advapi32", use_last_error=True)  # type: ignore[attr-defined]
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
+    pointer = ctypes.c_void_p
+    advapi.GetNamedSecurityInfoW.argtypes = [wintypes.LPCWSTR, ctypes.c_int, wintypes.DWORD, pointer, pointer, pointer, pointer, ctypes.POINTER(pointer)]
+    advapi.GetNamedSecurityInfoW.restype = wintypes.DWORD
+    advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW.argtypes = [pointer, wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(wintypes.LPWSTR), pointer]
+    advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW.restype = wintypes.BOOL
+    kernel.LocalFree.argtypes = [pointer]
+    descriptor = pointer()
+    dacl_only = 0x00000004
+    code = advapi.GetNamedSecurityInfoW(path, 1, dacl_only, None, None, None, None, ctypes.byref(descriptor))
+    if code != 0:
+        raise OSError(f"the access list cannot be read (error {code})")
+    try:
+        text = wintypes.LPWSTR()
+        if not advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW(descriptor, 1, dacl_only, ctypes.byref(text), None):
+            raise OSError("the access list cannot be turned into text")
+        try:
+            return str(text.value)
+        finally:
+            kernel.LocalFree(ctypes.cast(text, pointer))
+    finally:
+        kernel.LocalFree(descriptor)
+
+
+def key_file_is_private(path: str | Path) -> bool | None:
+    """False when other users can read the file: by its mode, or on Windows by its access list. None when it could not be checked."""
+    if os.name == "nt":
+        try:
+            return not sddl_lets_others_read(_windows_sddl(str(Path(path).resolve())))
+        except (OSError, ValueError, AttributeError):
+            return None
     mode = Path(path).stat().st_mode
     return not (mode & (stat.S_IRWXG | stat.S_IRWXO))
 
