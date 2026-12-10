@@ -3,7 +3,7 @@
   "ecosystem": "URTC",
   "name": "URTC-GATEWAY",
   "version": "0.1.3",
-  "min_common": "0.3.2",
+  "min_common": "0.3.5",
   "role": "tool",
   "stack": "python",
   "technologies": [

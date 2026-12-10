@@ -298,6 +298,7 @@ EXTRUDER_DIR_RETRACT = 0x00
 
 # Flags of the version patch frame
 VERSION_FLAG_END_UPDATE_PATCH = 0x01
+VERSION_FLAG_SIGNED_DOWNGRADE = 0x02
 
 # Impact register
 IMPACT_IMPACT = 0x01
@@ -411,7 +412,7 @@ ENUM_NAMES = {'tool': {0: 'SOLDERING_IRON',
  'motion_direction': {1: 'FORWARD', 0: 'REVERSE'},
  'drill_direction': {1: 'COUNTER_CLOCKWISE', 0: 'CLOCKWISE'},
  'extruder_direction': {1: 'FORWARD', 0: 'RETRACT'},
- 'version_flags': {1: 'END_UPDATE_PATCH'},
+ 'version_flags': {1: 'END_UPDATE_PATCH', 2: 'SIGNED_DOWNGRADE'},
  'impact_event': {1: 'IMPACT'},
  'firmware_feature': {1: 'MOTION_RAMPS',
                       2: 'HEALTH_PROFILE',
@@ -519,7 +520,8 @@ ENUM_TITLES = {'tool': {0: 'Soldering Iron',
  'motion_direction': {1: 'Clockwise or forward', 0: 'Counter-clockwise or reverse'},
  'drill_direction': {1: 'Counter-clockwise (FRIN high)', 0: 'Clockwise (FRIN low)'},
  'extruder_direction': {1: 'Forward', 0: 'Retract'},
- 'version_flags': {1: 'This bootloader reads the patch from the minor field of the end-of-update frame'},
+ 'version_flags': {1: 'This bootloader reads the patch from the minor field of the end-of-update frame',
+                   2: 'This bootloader allows an older version only with a signed order on 0x7FD'},
  'impact_event': {1: 'Impact detected'},
  'firmware_feature': {1: 'Trapezoidal and S-curve ramps for the stepper',
                       2: 'Periodic health frame of the board',
@@ -848,7 +850,9 @@ LAYOUTS = {
     'thermal_raw_chunk_req': {'id': 594, 'role': 'request', 'dlc': {'exact': 1}, 'fields': [{'name': 'chunk', 'type': 'u8', 'offset': 0, 'width': 1, 'range': [0, 47]}]},
     'thermal_raw_chunk': {'id': 595, 'role': 'response', 'dlc': {'exact': 8}, 'fields': [{'name': 'data', 'type': 'bytes', 'offset': 0, 'length': 8}]},
     'thermal_cal_chunk_req': {'id': 596, 'role': 'request', 'dlc': {'exact': 1}, 'fields': [{'name': 'chunk', 'type': 'u8', 'offset': 0, 'width': 1, 'range': [0, 47]}]},
+    'thermal_cal_chunk_req_request_check': {'id': 596, 'role': 'request', 'dlc': {'exact': 2}, 'fields': [{'name': 'chunk', 'type': 'u8', 'offset': 0, 'width': 1, 'range': [0, 47]}, {'name': 'check', 'type': 'u8', 'offset': 1, 'width': 1, 'range': [1, 1]}]},
     'thermal_cal_chunk': {'id': 597, 'role': 'response', 'dlc': {'exact': 8}, 'fields': [{'name': 'data', 'type': 'bytes', 'offset': 0, 'length': 8}]},
+    'thermal_cal_chunk_response_check': {'id': 597, 'role': 'response', 'dlc': {'exact': 4}, 'fields': [{'name': 'chunk', 'type': 'u8', 'offset': 0, 'width': 1, 'range': [0, 47]}, {'name': 'format', 'type': 'u8', 'offset': 1, 'width': 1, 'range': [1, 1]}, {'name': 'crc', 'type': 'u16', 'offset': 2, 'width': 2}]},
     'version_patch_response': {'id': 2025, 'role': 'response', 'dlc': {'min': 3, 'max': 8}, 'fields': [{'name': 'responder', 'type': 'u8', 'offset': 0, 'width': 1}, {'name': 'patch', 'type': 'u8', 'offset': 1, 'width': 1}, {'name': 'flags', 'type': 'u8', 'offset': 2, 'width': 1}]},
     'bootloader_select_request_probe': {'id': 2026, 'role': 'request', 'dlc': {'exact': 6}, 'fields': [{'name': 'operation', 'type': 'bytes', 'offset': 0, 'fixed': '01', 'length': 1}, {'name': 'nbits', 'type': 'u8', 'offset': 1, 'width': 1, 'range': [0, 32]}, {'name': 'prefix', 'type': 'u32', 'offset': 2, 'width': 4}]},
     'bootloader_select_request_select': {'id': 2026, 'role': 'request', 'dlc': {'exact': 6}, 'fields': [{'name': 'operation', 'type': 'bytes', 'offset': 0, 'fixed': '02', 'length': 1}, {'name': 'serial', 'type': 'u32', 'offset': 1, 'width': 4}, {'name': 'seq', 'type': 'u8', 'offset': 5, 'width': 1}]},
@@ -877,6 +881,7 @@ LAYOUTS = {
     'query_error_counters': {'id': 2043, 'role': 'request', 'dlc': {'any': True}, 'fields': []},
     'error_counters_response': {'id': 2044, 'role': 'response', 'dlc': {'exact': 2}, 'fields': [{'name': 'tec', 'type': 'u8', 'offset': 0, 'width': 1}, {'name': 'rec', 'type': 'u8', 'offset': 1, 'width': 1}]},
     'authorize_downgrade': {'id': 2045, 'role': 'request', 'dlc': {'exact': 4}, 'fields': [{'name': 'magic', 'type': 'bytes', 'offset': 0, 'fixed': 'D09E12AD', 'length': 4}]},
+    'authorize_downgrade_request_order_chunk': {'id': 2045, 'role': 'request', 'dlc': {'exact': 8}, 'fields': [{'name': 'index', 'type': 'u8', 'offset': 0, 'width': 1, 'range': [0, 10]}, {'name': 'part', 'type': 'bytes', 'offset': 1, 'length': 7}]},
     'readback_request': {'id': 2046, 'role': 'request', 'dlc': {'any': True}, 'fields': []},
     'readback_response_size': {'id': 2046, 'role': 'response', 'dlc': {'exact': 4}, 'fields': [{'name': 'total_size', 'type': 'u32', 'offset': 0, 'width': 4}]},
     'readback_response_data': {'id': 2046, 'role': 'response', 'dlc': {'min': 1, 'max': 8}, 'fields': [{'name': 'data', 'type': 'bytes', 'offset': 0, 'rest': True}]},
@@ -2154,6 +2159,16 @@ def decode_thermal_cal_chunk_req(data: bytes, strict: bool = False) -> dict | No
     return decode("thermal_cal_chunk_req", data, strict)
 
 
+def encode_thermal_cal_chunk_req_request_check(chunk: int, check: int) -> tuple[int, bytes]:
+    """Request a calibrated temperature chunk (0x254, request, check)."""
+    return encode("thermal_cal_chunk_req_request_check", chunk=chunk, check=check)
+
+
+def decode_thermal_cal_chunk_req_request_check(data: bytes, strict: bool = False) -> dict | None:
+    """Fields of 0x254 (request, check), or None when the payload is too short."""
+    return decode("thermal_cal_chunk_req_request_check", data, strict)
+
+
 def encode_thermal_cal_chunk(data: bytes) -> tuple[int, bytes]:
     """Calibrated temperature chunk data (0x255, response)."""
     return encode("thermal_cal_chunk", data=data)
@@ -2162,6 +2177,16 @@ def encode_thermal_cal_chunk(data: bytes) -> tuple[int, bytes]:
 def decode_thermal_cal_chunk(data: bytes, strict: bool = False) -> dict | None:
     """Fields of 0x255 (response), or None when the payload is too short."""
     return decode("thermal_cal_chunk", data, strict)
+
+
+def encode_thermal_cal_chunk_response_check(chunk: int, format: int, crc: int) -> tuple[int, bytes]:
+    """Calibrated temperature chunk data (0x255, response, check)."""
+    return encode("thermal_cal_chunk_response_check", chunk=chunk, format=format, crc=crc)
+
+
+def decode_thermal_cal_chunk_response_check(data: bytes, strict: bool = False) -> dict | None:
+    """Fields of 0x255 (response, check), or None when the payload is too short."""
+    return decode("thermal_cal_chunk_response_check", data, strict)
 
 
 def encode_version_patch_response(responder: int, patch: int, flags: int) -> tuple[int, bytes]:
@@ -2454,6 +2479,16 @@ def encode_authorize_downgrade(magic: bytes | None = None) -> tuple[int, bytes]:
 def decode_authorize_downgrade(data: bytes, strict: bool = False) -> dict | None:
     """Fields of 0x7FD (request), or None when the payload is too short."""
     return decode("authorize_downgrade", data, strict)
+
+
+def encode_authorize_downgrade_request_order_chunk(index: int, part: bytes) -> tuple[int, bytes]:
+    """Authorise a downgrade for the current update (0x7FD, request, order_chunk)."""
+    return encode("authorize_downgrade_request_order_chunk", index=index, part=part)
+
+
+def decode_authorize_downgrade_request_order_chunk(data: bytes, strict: bool = False) -> dict | None:
+    """Fields of 0x7FD (request, order_chunk), or None when the payload is too short."""
+    return decode("authorize_downgrade_request_order_chunk", data, strict)
 
 
 def encode_readback_request() -> tuple[int, bytes]:

@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Current copy of the shared protocol code:** it describes the signed downgrade order on `0x7FD` and the check of a thermal chunk on `0x254`/`0x255`. Nothing this program sends changes.
+
 - **A peer that never proves its key cannot keep the others out:** while another connection is waiting, it is disconnected after 3 seconds (`server.auth_timeout_waiting_s`) instead of 30, again and again.
 
 - **A frame refused by the limit of the whole link no longer spends the token of its identifier.**
