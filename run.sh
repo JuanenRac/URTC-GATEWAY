@@ -6,7 +6,7 @@
 # Purpose   : Runtime workflow for the project entry point.
 # Author    : JuanenRac (Electro Hobby 3D)
 # Email     : electrohobby3d@gmail.com
-# Copyright : (C) 2026 JuanenRac
+# Copyright : (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # License   : GPL-3.0-or-later - see LICENSE
 # *****************************************************************************
 # HYDRA_UMC_SCRIPT_STANDARD_HEADER_END
