@@ -195,6 +195,8 @@ def _lines(conn: socket.socket, stop: threading.Event, give_up=lambda: False):
         buffer += chunk
         while b"\n" in buffer:
             line, _, buffer = buffer.partition(b"\n")
+            if len(line) > MAX_LINE:    # its end may arrive in the same piece that takes it past the limit
+                return
             yield line
         if len(buffer) > MAX_LINE:
             return

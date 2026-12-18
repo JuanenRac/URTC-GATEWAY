@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The line limit of the network port holds wherever the line ends:** a line of more than 4096 bytes whose line end arrived in the same read that passed the limit (up to 5119 bytes) was handed to the gateway; it now ends the connection like any other line that is too long. New tests with a fixed seed cut the network and serial streams at random and feed random messages from a peer without a key.
+
 - **Every source file names its author and contact address:** the header of the source files, scripts and workflows carries `Copyright (C) 2026 JuanenRac (Electro Hobby 3D)` with the address (only that line changes; code of other makers, generated files and the copies of the shared code are left as they are), and `tools/ci_validate.py` runs the new `tools/_file_headers.py`, which fails when a file lacks it (`--fix` writes it). Tests in `tests/test_file_headers.py`.
 
 ## [0.1.5] - Current test count, shared-tool lock and a check for paths into user folders
