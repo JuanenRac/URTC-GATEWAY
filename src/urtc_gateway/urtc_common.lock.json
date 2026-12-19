@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "urtc_common_version": "0.3.6",
+  "urtc_common_version": "0.3.8",
   "files": {
     "bus_health.py": {
       "from": "src/urtc_common/bus_health.py",
