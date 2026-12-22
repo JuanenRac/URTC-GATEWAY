@@ -165,3 +165,32 @@ def test_the_actuator_flags_switch_the_commands_off_and_on_over_the_file():
     parser = cli.build_parser()
     assert cli.config_from_args(parser.parse_args(["run", "--no-actuators"])).whitelist.allow_actuators is False
     assert cli.config_from_args(parser.parse_args(["run", "--actuators"])).whitelist.allow_actuators is True
+
+
+@pytest.mark.parametrize("text", ["1_0", "+5", " 5", "5 ", "5\n", "0x1_0", "0b11", "\u0665", "0x\u0665"])
+def test_an_identifier_is_written_in_plain_ascii_digits(text):
+    with pytest.raises(argparse.ArgumentTypeError, match="is not an identifier"):
+        cli._id(text)
+
+
+@pytest.mark.parametrize("text", ["1_0", "+80", " 80", "80\n", "\u0668\u0660"])
+def test_a_port_is_written_in_plain_ascii_digits(text):
+    with pytest.raises(argparse.ArgumentTypeError, match="is not a port number"):
+        cli._port(text)
+    assert cli._port("080") == 80
+
+
+@pytest.mark.parametrize("text", ["1_0", "+5", "1e3", " 5", "5\n", "nan", "inf", "\u0665", "."])
+def test_a_time_is_written_in_plain_ascii_digits(text):
+    with pytest.raises(argparse.ArgumentTypeError, match="is not a number of seconds"):
+        cli._seconds(text)
+    assert cli._seconds("2.5") == 2.5 and cli._seconds(".5") == 0.5 and cli._seconds("0") == 0.0
+
+
+@pytest.mark.parametrize("text", ["1_0", "+5", " 5", "5\n", "\u0665"])
+def test_an_identifier_of_the_configuration_file_is_written_in_plain_ascii_digits(text):
+    from urtc_gateway import config
+
+    with pytest.raises(config.ConfigError, match="is not an identifier"):
+        config._id(text, "whitelist")
+    assert config._id("0x120", "whitelist") == 0x120 and config._id("288", "whitelist") == 288
