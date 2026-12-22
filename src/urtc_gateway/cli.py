@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import threading
 
@@ -29,8 +30,15 @@ from .policy import Policy
 from .urtc_protocol import BITRATE as BUS_BITRATE
 
 
+_ID_TEXT = re.compile(r"0[xX][0-9A-Fa-f]+|[0-9]+")
+_DECIMAL_TEXT = re.compile(r"[0-9]+")
+_SECONDS_TEXT = re.compile(r"[0-9]+(?:\.[0-9]*)?|\.[0-9]+")
+
+
 def _id(text: str) -> int:
     try:
+        if _ID_TEXT.fullmatch(text) is None:      # int() alone also takes "1_0", "+5", spaces and the digits of other scripts
+            raise ValueError(text)
         value = int(text, 0)
     except ValueError:
         raise argparse.ArgumentTypeError(f"{text!r} is not an identifier") from None
@@ -41,6 +49,8 @@ def _id(text: str) -> int:
 
 def _seconds(text: str) -> float:
     try:
+        if _SECONDS_TEXT.fullmatch(text) is None:
+            raise ValueError(text)
         value = float(text)
     except ValueError:
         raise argparse.ArgumentTypeError(f"{text!r} is not a number of seconds") from None
@@ -51,6 +61,8 @@ def _seconds(text: str) -> float:
 
 def _port(text: str) -> int:
     try:
+        if _DECIMAL_TEXT.fullmatch(text) is None:
+            raise ValueError(text)
         value = int(text)
     except ValueError:
         raise argparse.ArgumentTypeError(f"{text!r} is not a port number") from None

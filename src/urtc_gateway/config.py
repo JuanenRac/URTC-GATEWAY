@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any
@@ -117,9 +118,14 @@ def _finite(value: float) -> bool:
         return False
 
 
+_ID_TEXT = re.compile(r"0[xX][0-9A-Fa-f]+|[0-9]+")
+
+
 def _id(value: Any, where: str) -> int:
     if isinstance(value, str):
         try:
+            if _ID_TEXT.fullmatch(value) is None:      # int() alone also takes "1_0", "+5", spaces and the digits of other scripts
+                raise ValueError(value)
             value = int(value, 0)
         except ValueError:
             raise ConfigError(f"{where}: {value!r} is not an identifier") from None
