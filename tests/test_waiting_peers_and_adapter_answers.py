@@ -184,3 +184,9 @@ def test_on_windows_a_file_that_everyone_may_read_is_noticed(tmp_path):
     session.write_new_key_file(path, ["a"])
     subprocess.run(["icacls", str(path), "/grant", "*S-1-1-0:(R)"], check=True, capture_output=True)
     assert session.key_file_is_private(path) is False
+
+
+def test_an_entry_of_the_access_list_that_is_cut_short_is_ignored():
+    from urtc_gateway import session
+
+    assert session.sddl_lets_others_read("D:(A;;GR;;WD)") is False

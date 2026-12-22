@@ -147,3 +147,21 @@ def test_the_times_of_the_connection_and_the_bus_before_the_key_have_flags():
             parse(["policy", *bad])
     with pytest.raises(SystemExit):
         parse(["policy", "--forward-bus-before-auth", "--no-forward-bus-before-auth"])
+
+
+def test_a_key_file_whose_readers_cannot_be_checked_is_warned_about(capsys, fake_server, tmp_path, monkeypatch):
+    calls, _bus = fake_server
+    key_file = tmp_path / "gateway.keys"
+    from urtc_gateway import session
+
+    session.write_new_key_file(str(key_file), ["panel"])
+    monkeypatch.setattr(session, "key_file_is_private", lambda path: None)
+    assert cli.main(["run", "--key-file", str(key_file)]) == 0
+    assert "could not be checked who else can read the key file" in capsys.readouterr().err
+    assert calls
+
+
+def test_the_actuator_flags_switch_the_commands_off_and_on_over_the_file():
+    parser = cli.build_parser()
+    assert cli.config_from_args(parser.parse_args(["run", "--no-actuators"])).whitelist.allow_actuators is False
+    assert cli.config_from_args(parser.parse_args(["run", "--actuators"])).whitelist.allow_actuators is True
