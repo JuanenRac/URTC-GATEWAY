@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.6] - Line limit of the network port, author headers and current shared copies
+
 ### Changed
 
 - The README now starts with the name and e-mail of the author.
