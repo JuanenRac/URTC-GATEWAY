@@ -19,7 +19,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.6-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-508-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-544-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.6` |
 | Maturity | Scaffolding |
-| Tests | 508 |
+| Tests | 544 |
 | Stack | Python / CAN / HMAC |
 | Target | The PC of the person using it |
 | On real hardware | Simulated only: tested against emulators, fakes or simulators; no run on real hardware is recorded for this version |
@@ -148,6 +148,10 @@ Every protection is on by default and every one can be switched off, in a JSON c
 | Deadline while somebody waits | `server.auth_timeout_waiting_s` | - | with sessions, while another connection waits for the place, a peer that has not proved its key is disconnected after 3 seconds (0 for no shorter limit) |
 | Warnings during a connection | `bus_health.report_every_s`, `.report_to_peer` | - | the warnings of the bus are written to the log when they change, looked at every 10 seconds (0 only at the end); sent to the peer too only if asked (off by default) |
 | Idle deadline | `server.idle_timeout_s` | - | a peer that has sent nothing for this long is disconnected (0 for no limit, the default) |
+| Idle deadline while somebody waits | `server.idle_timeout_waiting_s` | - | a peer that has sent nothing for this long gives the place up when another connection is waiting (15 seconds by default, 0 to use only the idle deadline); a peer that only listens sends `{"type":"ping"}` |
+| Connection check | `server.keepalive_s` | - | after this many seconds of silence the system asks whether the peer is still there, so that a cut network ends the connection (10 by default, 0 for no check) |
+| Switch off on losing the peer | `server.safe_off_on_peer_loss` | - | when a peer that sent an actuator command leaves, or the gateway is stopped, the dangerous outputs are told to switch off (on by default) |
+| Keep the electromagnet | `server.keep_magnet_on_peer_loss` | - | that switch-off leaves the electromagnet as it is, so that the part it holds does not fall (on by default); `false` releases it too. The emergency stop releases it as before |
 | Queue towards the peer | `server.send_queue` | - | frames of the bus wait in a queue of this size for a writer of their own, so a peer that reads slowly costs the oldest frames and not the bus reader (0 writes each frame at once, the default); every dropped frame is counted as `out_slow_peer`; only in the file |
 | Bus before the key | `server.forward_bus_before_auth` | - | with sessions, frames of the bus are shown to a peer only after it proved its key; `true` shows them from the start (off by default) |
 

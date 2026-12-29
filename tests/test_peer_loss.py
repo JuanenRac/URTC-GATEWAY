@@ -13,7 +13,9 @@ import threading
 import pytest
 
 from urtc_gateway import ids, serve
+from urtc_gateway import urtc_protocol as proto
 from urtc_gateway.config import GatewayConfig
+from urtc_gateway.config import warnings as warnings_of
 
 SOLDER_ON = {"id": 0x130, "data": "00A0"}
 
@@ -86,7 +88,7 @@ def test_a_silent_peer_gives_the_place_to_the_one_that_waits(service):
     second, second_stream = gateway.connect()
     assert hear(second_stream)["type"] == "hello"
     assert first_stream.readline() == b""
-    assert gateway.bus.sent == [(0x130, b"\x00\xa0"), *ids.safe_off_frames()]
+    assert gateway.bus.sent == [(0x130, b"\x00\xa0"), *ids.safe_off_frames(keep_magnet=True)]
     first.close()
     second.close()
 
@@ -118,7 +120,7 @@ def test_what_a_peer_switched_on_is_switched_off(service, how):
             threading.Event().wait(0.02)
     gateway.end()
     sock.close()
-    assert gateway.bus.sent == [(0x130, b"\x00\xa0"), *ids.safe_off_frames()]
+    assert gateway.bus.sent == [(0x130, b"\x00\xa0"), *ids.safe_off_frames(keep_magnet=True)]
 
 
 def test_the_switch_off_can_be_turned_off(service):
@@ -131,3 +133,28 @@ def test_the_switch_off_can_be_turned_off(service):
     sock.close()
     gateway.end()
     assert gateway.bus.sent == [(0x130, b"\x00\xa0")]
+
+
+@pytest.mark.parametrize("keep", [True, False])
+def test_the_electromagnet_is_kept_on_when_the_peer_is_lost_unless_told_otherwise(service, keep):
+    gateway = service() if keep else service(keep_magnet_on_peer_loss=False)
+    sock, stream = gateway.connect()
+    hear(stream)
+    say(sock, {"id": proto.CAN_ID_ELECTROMAGNET_CMD, "data": "01"})
+    say(sock, {"type": "ping"})
+    assert hear(stream) == {"type": "pong"}
+    sock.close()
+    gateway.end()
+    after = gateway.bus.sent[1:]
+    assert gateway.bus.sent[0] == (proto.CAN_ID_ELECTROMAGNET_CMD, b"\x01")
+    assert ((proto.CAN_ID_ELECTROMAGNET_CMD, b"\x00") in after) is (not keep)
+    assert (proto.CAN_ID_SOLDER_SETPOINT, bytes(2)) in after and (proto.CAN_ID_LASER_CMD, bytes(2)) in after
+
+
+def test_the_default_keeps_the_magnet_and_releasing_it_is_reported_by_the_policy():
+    assert GatewayConfig().server.keep_magnet_on_peer_loss is True
+    assert [f for f in ids.safe_off_frames() if f not in ids.safe_off_frames(keep_magnet=True)] == [(proto.CAN_ID_ELECTROMAGNET_CMD, b"\x00")]
+    released = GatewayConfig()
+    released.server.keep_magnet_on_peer_loss = False
+    assert any("releases the electromagnet" in line for line in warnings_of(released))
+    assert not any("releases the electromagnet" in line for line in warnings_of(GatewayConfig()))

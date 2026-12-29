@@ -19,7 +19,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.6-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-508-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-544-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versione | `0.1.6` |
 | Maturità | Impalcatura |
-| Test | 508 |
+| Test | 544 |
 | Tecnologia | Python / CAN / HMAC |
 | Destinazione | Il PC di chi lo usa |
 | Su hardware reale | Solo simulato: provato con emulatori, test double o simulatori; per questa versione non risulta alcuna esecuzione su hardware reale |
@@ -148,6 +148,10 @@ Ogni protezione è attiva per impostazione predefinita e ognuna può essere disa
 | Termine quando qualcuno aspetta | `server.auth_timeout_waiting_s` | - | con le sessioni, mentre un'altra connessione aspetta il posto, un peer che non ha dimostrato la sua chiave viene disconnesso dopo 3 secondi (0 per non accorciare il termine) |
 | Avvisi durante la connessione | `bus_health.report_every_s`, `.report_to_peer` | - | gli avvisi del bus vengono scritti nel registro quando cambiano, controllati ogni 10 secondi (0 solo alla fine); inviati al peer solo se richiesto (disattivato per impostazione predefinita) |
 | Termine di inattività | `server.idle_timeout_s` | - | un peer che non ha inviato nulla per questo tempo viene disconnesso (0 per nessun limite, il valore predefinito) |
+| Inattività quando qualcuno aspetta | `server.idle_timeout_waiting_s` | - | un peer che non ha inviato nulla per questo tempo lascia il posto quando un'altra connessione è in attesa (15 secondi per impostazione predefinita, 0 per usare solo il termine di inattività); un peer che si limita ad ascoltare invia `{"type":"ping"}` |
+| Controllo della connessione | `server.keepalive_s` | - | dopo questi secondi di silenzio il sistema chiede se il peer è ancora lì, così che una rete interrotta chiuda la connessione (10 per impostazione predefinita, 0 per non controllare) |
+| Spegnimento alla perdita del peer | `server.safe_off_on_peer_loss` | - | quando un peer che ha inviato un comando di attuatore se ne va, o il gateway viene fermato, alle uscite pericolose viene ordinato di spegnersi (attivo per impostazione predefinita) |
+| Mantenere l'elettromagnete | `server.keep_magnet_on_peer_loss` | - | quello spegnimento lascia l'elettromagnete com'è, perché il pezzo che tiene non cada (attivo per impostazione predefinita); `false` rilascia anche quello. L'arresto di emergenza lo rilascia come prima |
 | Coda verso il peer | `server.send_queue` | - | i frame del bus attendono in una coda di questa dimensione uno scrittore proprio, così un peer che legge lentamente costa i frame più vecchi e non il lettore del bus (0 scrive ogni frame subito, il valore predefinito); ogni frame scartato è contato come `out_slow_peer`; solo nel file |
 | Bus prima della chiave | `server.forward_bus_before_auth` | - | con le sessioni, i frame del bus vengono mostrati a un peer solo dopo che ha dimostrato la sua chiave; `true` li mostra fin dall'inizio (disattivato per impostazione predefinita) |
 

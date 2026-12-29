@@ -92,6 +92,7 @@ class ServerOptions:
     idle_timeout_waiting_s: float = 15.0      # the same, while another connection is waiting for the place (0 = only idle_timeout_s); a peer that only listens sends {"type":"ping"}
     keepalive_s: float = 10.0                 # seconds of silence before the system asks whether the peer is still there, so that a cut network is noticed (0 = not asked)
     safe_off_on_peer_loss: bool = True        # when a peer that commanded an output leaves, or the gateway stops, send the "off" of every output
+    keep_magnet_on_peer_loss: bool = True     # that switch-off leaves the electromagnet as it is, so that the part it holds is not dropped (false = released too)
     forward_bus_before_auth: bool = False     # with sessions: frames of the bus go to a peer only after it proved its key (true = from the start, as before)
     send_queue: int = 0                       # frames of the bus wait in a queue of this size for a writer of their own (0 = written at once by the bus reader, as before); when it is full the oldest frame is dropped and counted
 
@@ -270,6 +271,8 @@ def warnings(config: GatewayConfig) -> list[str]:
         out.append("the shorter authentication deadline is OFF: a peer that never proves its key can keep others waiting for the whole of auth_timeout_s, again and again")
     if not config.server.safe_off_on_peer_loss:
         out.append("the switch-off on losing a peer is OFF: what has no watchdog in the firmware (the electromagnet, the crimper, a long move) stays as the peer left it")
+    elif not config.server.keep_magnet_on_peer_loss:
+        out.append("losing a peer releases the electromagnet: what it holds falls")
     if config.server.idle_timeout_waiting_s == 0 and config.server.idle_timeout_s == 0:
         out.append("the idle deadlines are OFF: a connection that is dead but not closed can keep the only place")
     if config.session.enabled and config.server.forward_bus_before_auth:

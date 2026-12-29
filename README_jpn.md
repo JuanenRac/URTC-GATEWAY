@@ -19,7 +19,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.6-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-508-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-544-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | バージョン | `0.1.6` |
 | 成熟度 | 足場段階 |
-| テスト | 508 |
+| テスト | 544 |
 | 技術 | Python / CAN / HMAC |
 | 対象 | 利用者の PC |
 | 実機での確認 | シミュレーションのみ：エミュレーター、模擬部品、シミュレーターで試験済み。このバージョンについて実機での動作記録はありません |
@@ -148,6 +148,10 @@ URTC リポジトリの脅威モデルは、設置環境でバスを閉じてお
 | 待機がある場合の期限 | `server.auth_timeout_waiting_s` | - | セッションを使う場合、別の接続が順番を待っている間は、鍵を証明していないピアは 3 秒で切断されます（0 で期限を短縮しない） |
 | 接続中の警告 | `bus_health.report_every_s`、`.report_to_peer` | - | バスの警告は 10 秒ごとに確認し、変化したときにログに書きます（0 は終了時のみ）。ピアへの送信は指定した場合のみです（既定はオフ） |
 | アイドル期限 | `server.idle_timeout_s` | - | この時間のあいだ何も送らないピアは切断されます（0 で無制限、これが既定） |
+| 待機者がいるときのアイドル期限 | `server.idle_timeout_waiting_s` | - | 別の接続が待っているとき、この時間何も送っていないピアは場所を明け渡します（既定は 15 秒、0 ならアイドル期限のみ）。受信だけのピアは `{"type":"ping"}` を送ります |
+| 接続の確認 | `server.keepalive_s` | - | この秒数の無通信のあと、システムはピアがまだいるかを確かめるため、切れたネットワークは接続の終了になります（既定は 10、0 で確認なし） |
+| ピア喪失時の停止 | `server.safe_off_on_peer_loss` | - | アクチュエータ命令を送ったピアが離れるか、ゲートウェイが停止すると、危険な出力に停止を指示します（既定で有効） |
+| 電磁石の保持 | `server.keep_magnet_on_peer_loss` | - | その停止では電磁石をそのままにし、保持している部品が落ちないようにします（既定で有効）。`false` なら電磁石も解放します。非常停止はこれまでどおり解放します |
 | ピア向けのキュー | `server.send_queue` | - | バスのフレームはこのサイズのキューで専用の書き込み役を待つので、読むのが遅いピアのために犠牲になるのはバスの読み取りではなく最も古いフレームです（0 は各フレームをすぐ書き込み、これが既定）。捨てたフレームはすべて `out_slow_peer` として数えます。ファイルでのみ指定 |
 | 鍵の前のバス | `server.forward_bus_before_auth` | - | セッションを使う場合、バスのフレームはピアが鍵を証明した後でのみ見せます。`true` にすると最初から見せます（既定はオフ） |
 

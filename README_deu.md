@@ -19,7 +19,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.6-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-508-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-544-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.6` |
 | Reifegrad | Gerüst |
-| Tests | 508 |
+| Tests | 544 |
 | Technik | Python / CAN / HMAC |
 | Ziel | Der PC der Person, die es benutzt |
 | Auf echter Hardware | Nur simuliert: gegen Emulatoren, Attrappen oder Simulatoren getestet; für diese Version ist kein Lauf auf echter Hardware vermerkt |
@@ -148,6 +148,10 @@ Jede Schutzfunktion ist standardmäßig aktiv und jede lässt sich abschalten, i
 | Frist, wenn jemand wartet | `server.auth_timeout_waiting_s` | - | mit Sitzungen wird, solange eine andere Verbindung auf den Platz wartet, ein Teilnehmer ohne nachgewiesenen Schlüssel nach 3 Sekunden getrennt (0 für keine kürzere Frist) |
 | Warnungen während der Verbindung | `bus_health.report_every_s`, `.report_to_peer` | - | die Warnungen des Busses werden ins Protokoll geschrieben, wenn sie sich ändern, geprüft alle 10 Sekunden (0 nur am Ende); an den Teilnehmer nur auf Wunsch (standardmäßig aus) |
 | Frist für Inaktivität | `server.idle_timeout_s` | - | ein Teilnehmer, der in dieser Zeit nichts gesendet hat, wird getrennt (0 für kein Limit, der Standard) |
+| Inaktivität, wenn jemand wartet | `server.idle_timeout_waiting_s` | - | ein Teilnehmer, der so lange nichts gesendet hat, gibt den Platz frei, wenn eine andere Verbindung wartet (standardmäßig 15 Sekunden, 0 für nur die Frist für Inaktivität); ein Teilnehmer, der nur zuhört, sendet `{"type":"ping"}` |
+| Verbindungsprüfung | `server.keepalive_s` | - | nach so vielen Sekunden Stille fragt das System, ob der Teilnehmer noch da ist, damit ein getrenntes Netz die Verbindung beendet (standardmäßig 10, 0 für keine Prüfung) |
+| Abschalten beim Verlust des Teilnehmers | `server.safe_off_on_peer_loss` | - | wenn ein Teilnehmer, der einen Aktorbefehl gesendet hat, geht oder das Gateway angehalten wird, erhalten die gefährlichen Ausgänge den Befehl zum Abschalten (standardmäßig an) |
+| Elektromagnet halten | `server.keep_magnet_on_peer_loss` | - | dieses Abschalten lässt den Elektromagneten wie er ist, damit das gehaltene Teil nicht herunterfällt (standardmäßig an); `false` löst auch ihn. Der Not-Halt löst ihn wie bisher |
 | Warteschlange zum Teilnehmer | `server.send_queue` | - | die Frames des Busses warten in einer Warteschlange dieser Größe auf einen eigenen Schreiber, sodass ein Teilnehmer, der langsam liest, die ältesten Frames kostet und nicht den Busleser (0 schreibt jeden Frame sofort, der Standard); jeder verworfene Frame wird als `out_slow_peer` gezählt; nur in der Datei |
 | Bus vor dem Schlüssel | `server.forward_bus_before_auth` | - | mit Sitzungen werden Frames des Busses einem Teilnehmer erst gezeigt, nachdem er seinen Schlüssel nachgewiesen hat; `true` zeigt sie von Anfang an (standardmäßig aus) |
 

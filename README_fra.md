@@ -19,7 +19,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.6-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-508-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-544-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.6` |
 | Maturité | Ébauche |
-| Tests | 508 |
+| Tests | 544 |
 | Technologie | Python / CAN / HMAC |
 | Cible | Le PC de la personne qui l'utilise |
 | Sur matériel réel | Simulé seulement : testé avec des émulateurs, des doubles de test ou des simulateurs ; aucune exécution sur du matériel réel n'est consignée pour cette version |
@@ -148,6 +148,10 @@ Chaque protection est activée par défaut et chacune peut être désactivée, d
 | Délai quand quelqu'un attend | `server.auth_timeout_waiting_s` | - | avec les sessions, tant qu'une autre connexion attend la place, un pair qui n'a pas prouvé sa clé est déconnecté au bout de 3 secondes (0 pour ne pas raccourcir le délai) |
 | Alertes pendant la connexion | `bus_health.report_every_s`, `.report_to_peer` | - | les alertes du bus sont écrites dans le journal quand elles changent, vérifiées toutes les 10 secondes (0 seulement à la fin) ; envoyées au pair seulement sur demande (désactivé par défaut) |
 | Délai d'inactivité | `server.idle_timeout_s` | - | un pair qui n'a rien envoyé pendant ce délai est déconnecté (0 pour aucune limite, valeur par défaut) |
+| Inactivité quand quelqu'un attend | `server.idle_timeout_waiting_s` | - | un pair qui n'a rien envoyé pendant ce temps cède la place quand une autre connexion attend (15 secondes par défaut, 0 pour n'utiliser que le délai d'inactivité) ; un pair qui ne fait qu'écouter envoie `{"type":"ping"}` |
+| Vérification de la connexion | `server.keepalive_s` | - | après ce nombre de secondes de silence, le système demande si le pair est toujours là, de sorte qu'un réseau coupé met fin à la connexion (10 par défaut, 0 pour ne pas vérifier) |
+| Coupure à la perte du pair | `server.safe_off_on_peer_loss` | - | quand un pair qui a envoyé une commande d'actionneur part, ou que la passerelle s'arrête, les sorties dangereuses reçoivent l'ordre de s'éteindre (activé par défaut) |
+| Garder l'électroaimant | `server.keep_magnet_on_peer_loss` | - | cette coupure laisse l'électroaimant tel quel, pour que la pièce qu'il tient ne tombe pas (activé par défaut) ; `false` le relâche aussi. L'arrêt d'urgence le relâche comme auparavant |
 | File vers le pair | `server.send_queue` | - | les trames du bus attendent dans une file de cette taille un écrivain à elles, si bien qu'un pair qui lit lentement coûte les plus anciennes trames et non le lecteur du bus (0 écrit chaque trame tout de suite, valeur par défaut) ; chaque trame abandonnée est comptée comme `out_slow_peer` ; seulement dans le fichier |
 | Bus avant la clé | `server.forward_bus_before_auth` | - | avec les sessions, les trames du bus ne sont montrées à un pair qu'après la preuve de sa clé ; `true` les montre dès le début (désactivé par défaut) |
 
