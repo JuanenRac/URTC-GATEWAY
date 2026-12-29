@@ -82,6 +82,24 @@ Le modèle de menaces du dépôt URTC dit que, si une installation ne peut pas g
 
 Comment les parties de ce dépôt s'articulent : qui l'utilise, ce qu'il contient et de quoi il dépend. L'image est dessinée à partir de `docs/architecture.json` et vérifiée par rapport au code.
 
+<!-- urtc-section:screenshots -->
+## 🖼️ Captures d'écran
+
+Capturées sur un banc d'essai avec des données d'exemple fictives et sans installation réelle derrière.
+
+<p align="center">
+  <img src="images/screenshots/identifier-policy.png" alt="Règle de chaque identifiant" width="100%">
+</p>
+
+<p align="center"><em>Ce que la passerelle fait de chaque identifiant CAN : le transmettre ou le refuser, dans chaque sens.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/options.png" alt="Options effectives" width="100%">
+</p>
+
+<p align="center"><em>Les options effectives : toutes les protections sont activées par défaut.</em></p>
+<!-- /urtc-section:screenshots -->
+
 ## 🔒 Sécurité et protection
 
 | Menace | Défense |
@@ -181,11 +199,11 @@ La suite compte 453 tests (`python -m pytest tests -q`) : la liste d'identifiant
 
 ```text
 URTC-GATEWAY/
-├── src/urtc_gateway/                                la passerelle : liste d'identifiants, politique, limite de cadence, clés de session, options, extrémités TCP et série, ligne de commande
+├── src/urtc_gateway/                                la passerelle : liste d'identifiants, politique, limite de débit, clés de session, options, extrémités TCP et série, ligne de commande
 ├── docs/                                            les options (POLICY.md) et le tableau généré des identifiants
-├── tests/                                           tests unitaires de chaque protection et un test sur un vrai socket local
+├── tests/                                           tests unitaires de chaque protection et un test sur une vraie socket locale
 ├── tools/                                           make_id_table.py et les outils partagés de CI et d'images
-├── images/                                          bannière et images de ce README
+├── images/                                          bannière, icône, images et captures du README
 ├── .github/                                         workflow de CI et modèles d'issues et de pull requests
 ├── build.sh build.bat                               scripts de compilation
 ├── build-test.sh build-test.bat                     scripts de compilation et de test qui ne changent rien dans le dépôt

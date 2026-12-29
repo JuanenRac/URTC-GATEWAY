@@ -82,6 +82,24 @@ URTC 仓库的威胁模型指出：如果安装环境无法保持总线封闭，
 
 本仓库各部分如何协作：谁在使用它、它包含什么、它依赖什么。图片由 `docs/architecture.json` 绘制，并与代码核对。
 
+<!-- urtc-section:screenshots -->
+## 🖼️ 屏幕截图
+
+在测试台上使用虚构的示例数据截取，背后没有真实的安装。
+
+<p align="center">
+  <img src="images/screenshots/identifier-policy.png" alt="每个标识符的策略" width="100%">
+</p>
+
+<p align="center"><em>网关对每个 CAN 标识符在各方向上是转发还是拒绝。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/options.png" alt="生效的选项" width="100%">
+</p>
+
+<p align="center"><em>生效的选项：所有保护默认开启。</em></p>
+<!-- /urtc-section:screenshots -->
+
 ## 🔒 安全与防护
 
 | 威胁 | 防御 |
@@ -185,7 +203,7 @@ URTC-GATEWAY/
 ├── docs/                                            选项 (POLICY.md) 和生成的标识符表
 ├── tests/                                           每项保护的单元测试，以及通过真实本地套接字的测试
 ├── tools/                                           make_id_table.py 以及共用的 CI 和图片工具
-├── images/                                          横幅和本 README 的图片
+├── images/                                          横幅图、图标、图片和屏幕截图
 ├── .github/                                         CI 工作流以及 Issue 和 Pull Request 模板
 ├── build.sh build.bat                               构建脚本
 ├── build-test.sh build-test.bat                     构建并测试的脚本，不会修改仓库内容

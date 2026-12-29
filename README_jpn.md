@@ -82,6 +82,24 @@ URTC リポジトリの脅威モデルは、設置環境でバスを閉じてお
 
 このリポジトリの各部分の関係：誰が使い、何を持ち、何に依存するか。図は `docs/architecture.json` から描かれ、コードと照合されます。
 
+<!-- urtc-section:screenshots -->
+## 🖼️ スクリーンショット
+
+テストベンチで架空のサンプルデータを使って撮影したもので、実際の設備は接続されていません。
+
+<p align="center">
+  <img src="images/screenshots/identifier-policy.png" alt="各 ID の方針" width="100%">
+</p>
+
+<p align="center"><em>ゲートウェイが各 CAN ID を方向ごとに転送するか拒否するかの一覧。</em></p>
+
+<p align="center">
+  <img src="images/screenshots/options.png" alt="有効な設定" width="100%">
+</p>
+
+<p align="center"><em>有効な設定：すべての保護は既定で有効です。</em></p>
+<!-- /urtc-section:screenshots -->
+
 ## 🔒 セキュリティと安全
 
 | 脅威 | 防御 |
@@ -181,11 +199,11 @@ python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777
 
 ```text
 URTC-GATEWAY/
-├── src/urtc_gateway/                                ゲートウェイ：識別子リスト、ポリシー、レート制限、セッション鍵、オプション、TCP とシリアルの端、コマンドライン
+├── src/urtc_gateway/                                ゲートウェイ：識別子リスト、ポリシー、レート制限、セッションキー、オプション、TCP とシリアルの端、コマンドライン
 ├── docs/                                            オプション (POLICY.md) と生成された識別子の表
 ├── tests/                                           各保護のユニットテストと実際のローカルソケットでのテスト
 ├── tools/                                           make_id_table.py と共有の CI・画像ツール
-├── images/                                          バナーとこの README の画像
+├── images/                                          バナー、アイコン、画像、スクリーンショット
 ├── .github/                                         CI ワークフローと Issue・プルリクエストのテンプレート
 ├── build.sh build.bat                               ビルドスクリプト
 ├── build-test.sh build-test.bat                     リポジトリを変更しないビルド・テストのスクリプト

@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Screenshots in the README:** pictures of this repository running on made-up sample data, with a caption in each of the eight languages.
 - **An identifier, a port and a time of the command line, and an identifier of the configuration file, are read as plain ASCII digits:** `1_0`, `+5`, spaces, a final line break, `0b11`, `1e3` and the digits of other scripts were taken by `int()` and `float()` and are now refused with the usual message.
 
 - **More of the service is tested:** the answer of an SLCAN adapter (carriage return, bell, silence), a connection that cannot be polled, a writer that fails or has nothing to write, a bus that fails, a full queue of a peer that stopped reading (frames dropped and counted, with and without statistics), the key file whose readers cannot be checked and the flags that switch the actuator commands off and on. 13 new tests, deterministic, and the README says 508 tests.

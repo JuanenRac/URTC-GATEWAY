@@ -82,6 +82,24 @@ The threat model of the URTC repository says that, if an installation cannot kee
 
 How the parts of this repository fit together: who uses it, what it holds and what it depends on. The picture is drawn from `docs/architecture.json` and checked against the code.
 
+<!-- urtc-section:screenshots -->
+## 🖼️ Screenshots
+
+Captured on a test bench with made-up sample data and no real installation behind them.
+
+<p align="center">
+  <img src="images/screenshots/identifier-policy.png" alt="Policy of every identifier" width="100%">
+</p>
+
+<p align="center"><em>What the gateway does with every CAN identifier: forward it or refuse it, in each direction.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/options.png" alt="Effective options" width="100%">
+</p>
+
+<p align="center"><em>The effective options: every protection is on by default.</em></p>
+<!-- /urtc-section:screenshots -->
+
 ## 🔒 Security & Safety
 
 | Threat | Defence |
@@ -185,7 +203,7 @@ URTC-GATEWAY/
 ├── docs/                                            the options (POLICY.md) and the generated table of identifiers
 ├── tests/                                           unit tests, one on a real socket
 ├── tools/                                           make_id_table.py and shared tools
-├── images/                                          banner and the pictures of this README
+├── images/                                          banner, icon, README pictures and screenshots
 ├── .github/                                         CI workflow, issue and pull-request templates
 ├── build.sh build.bat                               build scripts
 ├── build-test.sh build-test.bat                     build and test scripts that change nothing in the repository

@@ -82,6 +82,24 @@ Il modello di minaccia del repository URTC dice che, se un'installazione non pu�
 
 Come si incastrano le parti di questo repository: chi lo usa, che cosa contiene e da che cosa dipende. L'immagine è disegnata da `docs/architecture.json` e verificata rispetto al codice.
 
+<!-- urtc-section:screenshots -->
+## 🖼️ Schermate
+
+Catturate su un banco di prova con dati di esempio inventati e senza alcuna installazione reale dietro.
+
+<p align="center">
+  <img src="images/screenshots/identifier-policy.png" alt="Regola di ogni identificatore" width="100%">
+</p>
+
+<p align="center"><em>Cosa fa il gateway con ogni identificatore CAN: inoltrarlo o rifiutarlo, in ciascun verso.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/options.png" alt="Opzioni effettive" width="100%">
+</p>
+
+<p align="center"><em>Le opzioni effettive: tutte le protezioni sono attive per impostazione predefinita.</em></p>
+<!-- /urtc-section:screenshots -->
+
 ## 🔒 Sicurezza e protezione
 
 | Minaccia | Difesa |
@@ -185,7 +203,7 @@ URTC-GATEWAY/
 ├── docs/                                            le opzioni (POLICY.md) e la tabella generata degli identificatori
 ├── tests/                                           test unitari di ogni protezione e un test su un vero socket locale
 ├── tools/                                           make_id_table.py e gli strumenti condivisi di CI e immagini
-├── images/                                          banner e immagini di questo README
+├── images/                                          banner, icona, immagini e schermate
 ├── .github/                                         workflow di CI e modelli per issue e pull request
 ├── build.sh build.bat                               script di compilazione
 ├── build-test.sh build-test.bat                     script di compilazione e test che non cambiano nulla nel repository
