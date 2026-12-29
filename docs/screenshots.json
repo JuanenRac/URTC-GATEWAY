@@ -1,0 +1,50 @@
+{
+  "screens": [
+    {
+      "file": "identifier-policy.png",
+      "alt": {
+        "en": "Policy of every identifier",
+        "es": "Política de cada identificador",
+        "de": "Regel für jede Kennung",
+        "fr": "Règle de chaque identifiant",
+        "it": "Regola di ogni identificatore",
+        "ja": "各 ID の方針",
+        "zh": "每个标识符的策略",
+        "pt": "Política de cada identificador"
+      },
+      "caption": {
+        "en": "What the gateway does with every CAN identifier: forward it or refuse it, in each direction.",
+        "es": "Lo que hace la pasarela con cada identificador CAN: reenviarlo o rechazarlo, en cada sentido.",
+        "de": "Was das Gateway mit jeder CAN-Kennung macht: weiterleiten oder ablehnen, in jeder Richtung.",
+        "fr": "Ce que la passerelle fait de chaque identifiant CAN : le transmettre ou le refuser, dans chaque sens.",
+        "it": "Cosa fa il gateway con ogni identificatore CAN: inoltrarlo o rifiutarlo, in ciascun verso.",
+        "ja": "ゲートウェイが各 CAN ID を方向ごとに転送するか拒否するかの一覧。",
+        "zh": "网关对每个 CAN 标识符在各方向上是转发还是拒绝。",
+        "pt": "O que a passarela faz com cada identificador CAN: reencaminhar ou recusar, em cada sentido."
+      }
+    },
+    {
+      "file": "options.png",
+      "alt": {
+        "en": "Effective options",
+        "es": "Opciones efectivas",
+        "de": "Wirksame Optionen",
+        "fr": "Options effectives",
+        "it": "Opzioni effettive",
+        "ja": "有効な設定",
+        "zh": "生效的选项",
+        "pt": "Opções efetivas"
+      },
+      "caption": {
+        "en": "The effective options: every protection is on by default.",
+        "es": "Las opciones efectivas: todas las protecciones están activas por defecto.",
+        "de": "Die wirksamen Optionen: Jeder Schutz ist standardmäßig eingeschaltet.",
+        "fr": "Les options effectives : toutes les protections sont activées par défaut.",
+        "it": "Le opzioni effettive: tutte le protezioni sono attive per impostazione predefinita.",
+        "ja": "有効な設定：すべての保護は既定で有効です。",
+        "zh": "生效的选项：所有保护默认开启。",
+        "pt": "As opções efetivas: todas as proteções estão ativas por omissão."
+      }
+    }
+  ]
+}

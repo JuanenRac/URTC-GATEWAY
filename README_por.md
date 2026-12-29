@@ -82,6 +82,24 @@ O modelo de ameaças do repositório URTC diz que, se uma instalação não cons
 
 Como as partes deste repositório se encaixam: quem o usa, o que contém e de que depende. A imagem é desenhada a partir de `docs/architecture.json` e verificada com o código.
 
+<!-- urtc-section:screenshots -->
+## 🖼️ Capturas de ecrã
+
+Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer instalação real por trás.
+
+<p align="center">
+  <img src="images/screenshots/identifier-policy.png" alt="Política de cada identificador" width="100%">
+</p>
+
+<p align="center"><em>O que a passarela faz com cada identificador CAN: reencaminhar ou recusar, em cada sentido.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/options.png" alt="Opções efetivas" width="100%">
+</p>
+
+<p align="center"><em>As opções efetivas: todas as proteções estão ativas por omissão.</em></p>
+<!-- /urtc-section:screenshots -->
+
 ## 🔒 Segurança e proteção
 
 | Ameaça | Defesa |
@@ -181,11 +199,11 @@ O conjunto tem 453 testes (`python -m pytest tests -q`): a lista de identificado
 
 ```text
 URTC-GATEWAY/
-├── src/urtc_gateway/                                o gateway: lista de identificadores, política, limite de frequência, chaves de sessão, opções, extremos TCP e série e linha de comandos
+├── src/urtc_gateway/                                a gateway: lista de identificadores, política, limite de taxa, chaves de sessão, opções, extremos TCP e série e linha de comandos
 ├── docs/                                            as opções (POLICY.md) e a tabela gerada de identificadores
 ├── tests/                                           testes unitários de cada proteção e um teste sobre um socket local real
 ├── tools/                                           make_id_table.py e as ferramentas partilhadas de CI e imagens
-├── images/                                          faixa e imagens deste README
+├── images/                                          faixa, ícone, imagens e capturas do README
 ├── .github/                                         fluxo de CI e modelos de issues e pull requests
 ├── build.sh build.bat                               scripts de compilação
 ├── build-test.sh build-test.bat                     scripts de compilação e testes que não alteram nada no repositório

@@ -82,6 +82,24 @@ Das Bedrohungsmodell des URTC-Repositorys sagt: Kann eine Installation den Bus n
 
 Wie die Teile dieses Repositorys zusammenpassen: wer es nutzt, was es enthält und wovon es abhängt. Das Bild wird aus `docs/architecture.json` gezeichnet und gegen den Code geprüft.
 
+<!-- urtc-section:screenshots -->
+## 🖼️ Screenshots
+
+Aufgenommen auf einem Prüfstand mit erfundenen Beispieldaten und ohne eine echte Anlage dahinter.
+
+<p align="center">
+  <img src="images/screenshots/identifier-policy.png" alt="Regel für jede Kennung" width="100%">
+</p>
+
+<p align="center"><em>Was das Gateway mit jeder CAN-Kennung macht: weiterleiten oder ablehnen, in jeder Richtung.</em></p>
+
+<p align="center">
+  <img src="images/screenshots/options.png" alt="Wirksame Optionen" width="100%">
+</p>
+
+<p align="center"><em>Die wirksamen Optionen: Jeder Schutz ist standardmäßig eingeschaltet.</em></p>
+<!-- /urtc-section:screenshots -->
+
 ## 🔒 Sicherheit und Schutz
 
 | Bedrohung | Abwehr |
@@ -181,11 +199,11 @@ Die Suite hat 453 Tests (`python -m pytest tests -q`): die Kennungsliste, die Nu
 
 ```text
 URTC-GATEWAY/
-├── src/urtc_gateway/                                das Gateway: Kennungsliste, Richtlinie, Ratenbegrenzung, Sitzungsschlüssel, Optionen, TCP- und serielle Enden, Befehlszeile
-├── docs/                                            die Optionen (POLICY.md) und die erzeugte Kennungstabelle
+├── src/urtc_gateway/                                das Gateway: Bezeichnerliste, Richtlinie, Ratenbegrenzung, Sitzungsschlüssel, Optionen, TCP- und serielle Enden, Befehlszeile
+├── docs/                                            die Optionen (POLICY.md) und die erzeugte Bezeichnertabelle
 ├── tests/                                           Unit-Tests jeder Schutzfunktion und ein Test über einen echten lokalen Socket
 ├── tools/                                           make_id_table.py und die gemeinsamen CI- und Bild-Werkzeuge
-├── images/                                          Banner und Bilder dieses READMEs
+├── images/                                          Banner, Symbol, README-Bilder und Screenshots
 ├── .github/                                         CI-Workflow sowie Vorlagen für Issues und Pull Requests
 ├── build.sh build.bat                               Build-Skripte
 ├── build-test.sh build-test.bat                     Build- und Testskripte, die im Repository nichts ändern
