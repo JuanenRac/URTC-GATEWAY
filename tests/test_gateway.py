@@ -422,7 +422,8 @@ def test_over_a_real_socket_a_signed_command_reaches_the_bus_and_telemetry_comes
         deadline = time.monotonic() + 3
         while not bus.sent and time.monotonic() < deadline:
             time.sleep(0.01)
-        assert bus.sent == [(SOLDER, b"\x01\x2C")]
+        assert bus.sent[0] == (SOLDER, b"\x01\x2C")
+        assert bus.sent.count((SOLDER, b"\x01\x2C")) == 1       # the replay did not cross; what may follow are the offs of the peer that left
     finally:
         stop.set()
         thread.join(5)

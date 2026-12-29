@@ -19,6 +19,7 @@ import threading
 import time
 from typing import Any, Protocol
 
+from . import ids
 from .config import GatewayConfig
 from .gateway import Gateway
 from .policy import Limits
@@ -210,6 +211,31 @@ def _connection_waiting(server: socket.socket) -> bool:
         return False
 
 
+def _keep_alive(conn: socket.socket, seconds: float) -> None:
+    """Ask the system to check a silent connection, so that a peer whose network was cut is noticed. Best effort: a system without one of the knobs keeps its own."""
+    if seconds <= 0:
+        return
+    try:
+        conn.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+        idle = max(1, int(seconds))
+        for name, value in (("TCP_KEEPIDLE", idle), ("TCP_KEEPINTVL", max(1, idle // 3)), ("TCP_KEEPCNT", 3)):
+            if hasattr(socket, name):
+                conn.setsockopt(socket.IPPROTO_TCP, getattr(socket, name), value)
+    except (OSError, AttributeError):
+        pass
+
+
+def _switch_off(bus: Bus, log) -> None:
+    """Send every "off"; one that fails never stops the others."""
+    failed = 0
+    for can_id, data in ids.safe_off_frames():
+        try:
+            bus.send(can_id, data)
+        except OSError:
+            failed += 1
+    log(f"outputs told to switch off ({failed} frames could not be sent)")
+
+
 def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: threading.Event, log=lambda text: None, waiting=lambda: False) -> None:
     """Serve one peer until it closes, or the stop event is set. The bus reader runs beside the line reader. ``waiting()`` says whether another connection wants the place."""
     send_lock = threading.Lock()
@@ -220,6 +246,12 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
     waiting_limit = float(getattr(getattr(config, "server", None), "auth_timeout_waiting_s", 0.0)) if sessions_on else 0.0
     report_every = float(getattr(getattr(config, "bus_health", None), "report_every_s", 0.0))
     report_to_peer = bool(getattr(getattr(config, "bus_health", None), "report_to_peer", False))
+    server_options = getattr(config, "server", None)
+    _keep_alive(conn, float(getattr(server_options, "keepalive_s", 0.0)))
+    idle_waiting_limit = float(getattr(server_options, "idle_timeout_waiting_s", 0.0))
+    safe_off = bool(getattr(server_options, "safe_off_on_peer_loss", False))
+    actuators: frozenset[int] = getattr(getattr(gateway, "policy", None), "actuators", frozenset())
+    commanded = False               # this peer sent something that moves, heats or switches an output
     conn.settimeout(POLL_S)         # a write is attempted in short steps, so that a peer that stops reading is noticed after ``send_limit``
     idle_limit = float(getattr(getattr(config, "server", None), "idle_timeout_s", 0.0))
     started = time.monotonic()
@@ -330,6 +362,9 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
             if idle_limit > 0 and time.monotonic() - last_heard[0] >= idle_limit:
                 log(f"peer disconnected: it sent nothing for {idle_limit:g} s")
                 return True
+            if idle_waiting_limit > 0 and time.monotonic() - last_heard[0] >= idle_waiting_limit and waiting():
+                log(f"peer disconnected: it sent nothing for {idle_waiting_limit:g} s and another connection is waiting")
+                return True
             return False
 
         for raw in _lines(conn, stop, give_up):
@@ -338,7 +373,13 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
                 message = json.loads(raw.decode("utf-8"))
             except (ValueError, RecursionError):   # a very deeply nested line raises the second one on some versions of Python
                 message = "not json"          # the gateway refuses anything that is not a JSON object, and counts it
+            if isinstance(message, dict) and message.get("type") == "ping" and "id" not in message:
+                to_network({"type": "pong"})  # a sign of life of a peer that has nothing to send
+                continue
             decision = gateway.from_network(message)
+            # an order of all zeros is an "off": only one that asks for something leaves an output to look after
+            if decision and message.get("id") in actuators and any(bytes.fromhex(message.get("data", ""))):
+                commanded = True
             if not decision:
                 log(f"refused {decision.code}: {decision.detail}")
                 to_network({"type": "refused", "code": decision.code})
@@ -346,6 +387,9 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
         log(f"peer lost: {error.__class__.__name__}")      # only this connection ends; the gateway goes on to the next peer
     finally:
         done.set()
+        # Also when the gateway is stopping: what has no watchdog in the firmware would stay on with nobody to switch it off.
+        if safe_off and commanded:
+            _switch_off(bus, log)
         reader.join(timeout=1.0)
         if queue_size > 0:
             emitter.join(timeout=1.0)

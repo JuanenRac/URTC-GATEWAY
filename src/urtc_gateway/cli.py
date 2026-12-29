@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import signal
 import sys
 import threading
 
@@ -212,6 +213,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(f"error: {error}", file=sys.stderr)
         return 2
     stop = threading.Event()
+    previous = None
+    if threading.current_thread() is threading.main_thread():      # a service manager ends the program this way: stop, so that the outputs are switched off
+        previous = signal.signal(signal.SIGTERM, lambda signum, frame: stop.set())
     try:
         serve.run(config, keys, bus, stop)
     except KeyboardInterrupt:
@@ -220,6 +224,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         print(f"error: cannot listen on {config.server.host} port {config.server.port}: {error}", file=sys.stderr)
         return 2
     finally:
+        if previous is not None:
+            signal.signal(signal.SIGTERM, previous)
         try:
             bus.close()
         except OSError as error:      # the adapter was unplugged: its port is released anyway

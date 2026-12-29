@@ -59,6 +59,23 @@ def actuator_ids() -> frozenset[int]:
     return frozenset(i for i, m in _from_hosts().items() if m["group"] not in QUIET_GROUPS and not m["name"].startswith("QUERY_"))
 
 
+def safe_off_frames() -> list[tuple[int, bytes]]:
+    """The "off" of every output the firmware understands, whatever tool is fitted (the same list as the emergency stop of the tester): heaters to 0, laser, drill,
+    UV and layer fan to 0, the electromagnet released, 0 steps to the steppers and the crimper. The hotend fan is left alone, as the nozzle may still be hot."""
+    return [
+        (proto.CAN_ID_PRINTER_THERMAL_MOTION, bytes(5)),
+        (proto.CAN_ID_SOLDER_SETPOINT, bytes(2)),
+        (proto.CAN_ID_HOTAIR_CMD, bytes(3)),
+        (proto.CAN_ID_LASER_CMD, bytes(2)),
+        (proto.CAN_ID_DRILL_CMD, bytes(2)),
+        (proto.CAN_ID_UV_CURING_CMD, bytes(1)),
+        (proto.CAN_ID_PRINTER_LAYERFAN_CMD, bytes(1)),
+        (proto.CAN_ID_ELECTROMAGNET_CMD, bytes(1)),
+        (proto.CAN_ID_MOTION_CMD, bytes(5)),
+        (proto.CAN_ID_CRIMPING_CMD, bytes(5)),
+    ]
+
+
 def rack_ids() -> frozenset[int]:
     """The identifiers of the tool rack (the ``rack`` section of the specification, outside the messages of the tool head)."""
     return frozenset(RACK_DIRECTIONS)
