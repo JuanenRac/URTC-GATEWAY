@@ -19,7 +19,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.6-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-508-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-544-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versión | `0.1.6` |
 | Madurez | Andamiaje |
-| Tests | 508 |
+| Tests | 544 |
 | Tecnología | Python / CAN / HMAC |
 | Destino | El PC de quien lo usa |
 | En hardware real | Solo simulado: probado con emuladores, dobles de prueba o simuladores; no consta ninguna ejecución en hardware real para esta versión |
@@ -148,6 +148,10 @@ Cada protección está activada por defecto y cualquiera puede desactivarse, en 
 | Plazo cuando alguien espera | `server.auth_timeout_waiting_s` | - | con sesiones, mientras otra conexión espera el sitio, un interlocutor que no ha demostrado su clave se desconecta a los 3 segundos (0 para no acortar el plazo) |
 | Avisos durante la conexión | `bus_health.report_every_s`, `.report_to_peer` | - | los avisos del bus se escriben en el registro cuando cambian, mirándolos cada 10 segundos (0 solo al final); al interlocutor se le envían solo si se pide (apagado por defecto) |
 | Plazo de inactividad | `server.idle_timeout_s` | - | un interlocutor que no ha enviado nada en este tiempo se desconecta (0 para sin límite, el valor por defecto) |
+| Inactividad cuando alguien espera | `server.idle_timeout_waiting_s` | - | un interlocutor que no ha enviado nada en este tiempo deja el sitio cuando otra conexión está esperando (15 segundos por defecto, 0 para usar solo el plazo de inactividad); un interlocutor que solo escucha envía `{"type":"ping"}` |
+| Comprobación de la conexión | `server.keepalive_s` | - | tras estos segundos de silencio el sistema pregunta si el interlocutor sigue ahí, de modo que una red cortada termina la conexión (10 por defecto, 0 para no comprobar) |
+| Apagado al perder al interlocutor | `server.safe_off_on_peer_loss` | - | cuando un interlocutor que envió una orden de actuador se va, o se detiene la pasarela, se manda apagar las salidas peligrosas (activado por defecto) |
+| Mantener el electroimán | `server.keep_magnet_on_peer_loss` | - | ese apagado deja el electroimán como está, para que no se caiga la pieza que sujeta (activado por defecto); `false` lo suelta también. La parada de emergencia lo suelta como hasta ahora |
 | Cola hacia el interlocutor | `server.send_queue` | - | las tramas del bus esperan en una cola de este tamaño a un escritor propio, de modo que un interlocutor que lee despacio cuesta las tramas más antiguas y no el lector del bus (0 escribe cada trama al instante, el valor por defecto); cada trama descartada se cuenta como `out_slow_peer`; solo en el fichero |
 | Bus antes de la clave | `server.forward_bus_before_auth` | - | con sesiones, las tramas del bus solo se muestran a un interlocutor después de que demuestre su clave; `true` se las muestra desde el principio (desactivado por defecto) |
 

@@ -19,7 +19,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.6-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-508-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-544-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | 版本 | `0.1.6` |
 | 成熟度 | 雏形 |
-| 测试 | 508 |
+| 测试 | 544 |
 | 技术栈 | Python / CAN / HMAC |
 | 目标 | 使用者的电脑 |
 | 真实硬件 | 仅模拟：使用模拟器、替身或仿真测试；此版本没有在真实硬件上运行的记录 |
@@ -148,6 +148,10 @@ URTC 仓库的威胁模型指出：如果安装环境无法保持总线封闭，
 | 有人等待时的期限 | `server.auth_timeout_waiting_s` | - | 启用会话时，当另一个连接在等待位置时，未证明其密钥的对端会在 3 秒后被断开（0 表示不缩短期限） |
 | 连接期间的警告 | `bus_health.report_every_s`、`.report_to_peer` | - | 总线警告每 10 秒检查一次，发生变化时写入日志（0 表示仅在结束时）；仅在要求时才发送给对端（默认关闭） |
 | 空闲期限 | `server.idle_timeout_s` | - | 在此时间内没有发送任何内容的对端会被断开（0 表示不限制，默认值） |
+| 有人等待时的空闲期限 | `server.idle_timeout_waiting_s` | - | 当另一个连接在等待时，这么长时间没有发送任何内容的对端会让出位置（默认 15 秒，0 表示只使用空闲期限）；只接收的对端发送 `{"type":"ping"}` |
+| 连接检查 | `server.keepalive_s` | - | 静默这么多秒后，系统询问对端是否仍在，使断开的网络能结束连接（默认 10，0 表示不检查） |
+| 失去对端时关断 | `server.safe_off_on_peer_loss` | - | 当发送过执行器命令的对端离开，或网关停止时，向危险输出发送关断命令（默认开启） |
+| 保持电磁铁 | `server.keep_magnet_on_peer_loss` | - | 该关断保持电磁铁原状，使其吸住的工件不会掉落（默认开启）；`false` 则一并释放。急停仍像以前一样释放它 |
 | 发往对端的队列 | `server.send_queue` | - | 总线帧在这个大小的队列中等待专用的写入线程，因此读得慢的对端损失的是最旧的帧，而不是总线读取（0 表示每帧立即写入，默认值）；每个被丢弃的帧都计为 `out_slow_peer`；仅在文件中设置 |
 | 密钥之前的总线 | `server.forward_bus_before_auth` | - | 启用会话时，总线帧只有在对端证明其密钥之后才会展示给它；`true` 则从一开始就展示（默认关闭） |
 

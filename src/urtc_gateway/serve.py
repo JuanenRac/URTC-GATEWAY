@@ -225,10 +225,10 @@ def _keep_alive(conn: socket.socket, seconds: float) -> None:
         pass
 
 
-def _switch_off(bus: Bus, log) -> None:
-    """Send every "off"; one that fails never stops the others."""
+def _switch_off(bus: Bus, log, keep_magnet: bool = False) -> None:
+    """Send every "off" (but that of the electromagnet, with ``keep_magnet``); one that fails never stops the others."""
     failed = 0
-    for can_id, data in ids.safe_off_frames():
+    for can_id, data in ids.safe_off_frames(keep_magnet):
         try:
             bus.send(can_id, data)
         except OSError:
@@ -250,6 +250,7 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
     _keep_alive(conn, float(getattr(server_options, "keepalive_s", 0.0)))
     idle_waiting_limit = float(getattr(server_options, "idle_timeout_waiting_s", 0.0))
     safe_off = bool(getattr(server_options, "safe_off_on_peer_loss", False))
+    keep_magnet = bool(getattr(server_options, "keep_magnet_on_peer_loss", True))
     actuators: frozenset[int] = getattr(getattr(gateway, "policy", None), "actuators", frozenset())
     commanded = False               # this peer sent something that moves, heats or switches an output
     conn.settimeout(POLL_S)         # a write is attempted in short steps, so that a peer that stops reading is noticed after ``send_limit``
@@ -389,7 +390,7 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
         done.set()
         # Also when the gateway is stopping: what has no watchdog in the firmware would stay on with nobody to switch it off.
         if safe_off and commanded:
-            _switch_off(bus, log)
+            _switch_off(bus, log, keep_magnet)
         reader.join(timeout=1.0)
         if queue_size > 0:
             emitter.join(timeout=1.0)

@@ -59,10 +59,11 @@ def actuator_ids() -> frozenset[int]:
     return frozenset(i for i, m in _from_hosts().items() if m["group"] not in QUIET_GROUPS and not m["name"].startswith("QUERY_"))
 
 
-def safe_off_frames() -> list[tuple[int, bytes]]:
+def safe_off_frames(keep_magnet: bool = False) -> list[tuple[int, bytes]]:
     """The "off" of every output the firmware understands, whatever tool is fitted (the same list as the emergency stop of the tester): heaters to 0, laser, drill,
-    UV and layer fan to 0, the electromagnet released, 0 steps to the steppers and the crimper. The hotend fan is left alone, as the nozzle may still be hot."""
-    return [
+    UV and layer fan to 0, the electromagnet released, 0 steps to the steppers and the crimper. The hotend fan is left alone, as the nozzle may still be hot.
+    With ``keep_magnet`` the electromagnet gets no frame at all, so that a part it holds is not dropped."""
+    frames = [
         (proto.CAN_ID_PRINTER_THERMAL_MOTION, bytes(5)),
         (proto.CAN_ID_SOLDER_SETPOINT, bytes(2)),
         (proto.CAN_ID_HOTAIR_CMD, bytes(3)),
@@ -74,6 +75,7 @@ def safe_off_frames() -> list[tuple[int, bytes]]:
         (proto.CAN_ID_MOTION_CMD, bytes(5)),
         (proto.CAN_ID_CRIMPING_CMD, bytes(5)),
     ]
+    return [frame for frame in frames if not (keep_magnet and frame[0] == proto.CAN_ID_ELECTROMAGNET_CMD)]
 
 
 def rack_ids() -> frozenset[int]:

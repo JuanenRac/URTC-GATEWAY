@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **Losing the peer no longer drops what the electromagnet holds:** the switch-off on a lost peer (or a stopped gateway) now leaves the electromagnet as it is and still switches off the rest (`server.keep_magnet_on_peer_loss`, on by default; `false` releases it as before). The emergency stop releases it as before.
+
+- **README:** the options table lists the idle deadline while somebody waits, the connection check, the switch-off on a lost peer and the electromagnet; 544 tests.
+
 - **A dead connection no longer keeps the only place:** the system is asked whether a silent peer is still there (`server.keepalive_s`), and a peer that has sent nothing for `server.idle_timeout_waiting_s` gives the place up when another connection is waiting; a peer that only listens sends `{"type":"ping"}`.
 
 - **Losing the peer switches the outputs off:** when a peer that commanded an output leaves, or the gateway is stopped, the off of every output is sent, the electromagnet, the crimper and long moves included (`server.safe_off_on_peer_loss`, on by default).
