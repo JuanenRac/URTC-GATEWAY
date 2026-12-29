@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A dead connection no longer keeps the only place:** the system is asked whether a silent peer is still there (`server.keepalive_s`), and a peer that has sent nothing for `server.idle_timeout_waiting_s` gives the place up when another connection is waiting; a peer that only listens sends `{"type":"ping"}`.
+
+- **Losing the peer switches the outputs off:** when a peer that commanded an output leaves, or the gateway is stopped, the off of every output is sent, the electromagnet, the crimper and long moves included (`server.safe_off_on_peer_loss`, on by default).
+
 - **Screenshots in the README:** pictures of this repository running on made-up sample data, with a caption in each of the eight languages.
 - **An identifier, a port and a time of the command line, and an identifier of the configuration file, are read as plain ASCII digits:** `1_0`, `+5`, spaces, a final line break, `0b11`, `1e3` and the digits of other scripts were taken by `int()` and `float()` and are now refused with the usual message.
 
