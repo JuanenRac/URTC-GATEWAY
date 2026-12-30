@@ -151,7 +151,7 @@ Chaque protection est activée par défaut et chacune peut être désactivée, d
 | Inactivité quand quelqu'un attend | `server.idle_timeout_waiting_s` | - | un pair qui n'a rien envoyé pendant ce temps cède la place quand une autre connexion attend (15 secondes par défaut, 0 pour n'utiliser que le délai d'inactivité) ; un pair qui ne fait qu'écouter envoie `{"type":"ping"}` |
 | Vérification de la connexion | `server.keepalive_s` | - | après ce nombre de secondes de silence, le système demande si le pair est toujours là, de sorte qu'un réseau coupé met fin à la connexion (10 par défaut, 0 pour ne pas vérifier) |
 | Coupure à la perte du pair | `server.safe_off_on_peer_loss` | - | quand un pair qui a envoyé une commande d'actionneur part, ou que la passerelle s'arrête, les sorties dangereuses reçoivent l'ordre de s'éteindre (activé par défaut) |
-| Garder l'électroaimant | `server.keep_magnet_on_peer_loss` | - | cette coupure laisse l'électroaimant tel quel, pour que la pièce qu'il tient ne tombe pas (activé par défaut) ; `false` le relâche aussi. L'arrêt d'urgence le relâche comme auparavant |
+| Garder l'électroaimant | `server.keep_magnet_on_peer_loss` | - | cette coupure laisse l'électroaimant tel quel, pour que la pièce qu'il tient ne tombe pas (activé par défaut) ; `false` le relâche aussi. L'arrêt d'urgence le relâche comme auparavant (testé uniquement avec un bus simulé) |
 | File vers le pair | `server.send_queue` | - | les trames du bus attendent dans une file de cette taille un écrivain à elles, si bien qu'un pair qui lit lentement coûte les plus anciennes trames et non le lecteur du bus (0 écrit chaque trame tout de suite, valeur par défaut) ; chaque trame abandonnée est comptée comme `out_slow_peer` ; seulement dans le fichier |
 | Bus avant la clé | `server.forward_bus_before_auth` | - | avec les sessions, les trames du bus ne sont montrées à un pair qu'après la preuve de sa clé ; `true` les montre dès le début (désactivé par défaut) |
 
@@ -186,7 +186,7 @@ Les versions des programmes URTC qui fonctionnent ensemble, et la version du pro
 
 ## 🧪 Tests
 
-La suite compte 453 tests (`python -m pytest tests -q`) : la liste d'identifiants, le contrôle de la charge, la limite de cadence, la session et ses refus, les options et le fichier de configuration, la ligne de commande, un test sur un vrai socket local et l'extrémité série face à un port simulé. Un test est ignoré quand sa dépendance optionnelle manque. `python -m mypy` vérifie les types du paquet et `ruff check .` le code.
+La suite compte 544 tests (`python -m pytest tests -q`) : la liste d'identifiants, le contrôle de la charge, la limite de cadence, la session et ses refus, les options et le fichier de configuration, la ligne de commande, un test sur un vrai socket local et l'extrémité série face à un port simulé. Un test est ignoré quand sa dépendance optionnelle manque. `python -m mypy` vérifie les types du paquet et `ruff check .` le code.
 
 ## 🏗️ Compilation et publication
 

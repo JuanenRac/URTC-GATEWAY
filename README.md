@@ -151,7 +151,7 @@ Every protection is on by default and every one can be switched off, in a JSON c
 | Idle deadline while somebody waits | `server.idle_timeout_waiting_s` | - | a peer that has sent nothing for this long gives the place up when another connection is waiting (15 seconds by default, 0 to use only the idle deadline); a peer that only listens sends `{"type":"ping"}` |
 | Connection check | `server.keepalive_s` | - | after this many seconds of silence the system asks whether the peer is still there, so that a cut network ends the connection (10 by default, 0 for no check) |
 | Switch off on losing the peer | `server.safe_off_on_peer_loss` | - | when a peer that sent an actuator command leaves, or the gateway is stopped, the dangerous outputs are told to switch off (on by default) |
-| Keep the electromagnet | `server.keep_magnet_on_peer_loss` | - | that switch-off leaves the electromagnet as it is, so that the part it holds does not fall (on by default); `false` releases it too. The emergency stop releases it as before |
+| Keep the electromagnet | `server.keep_magnet_on_peer_loss` | - | that switch-off leaves the electromagnet as it is, so that the part it holds does not fall (on by default); `false` releases it too. The emergency stop releases it as before (tested against a simulated bus only) |
 | Queue towards the peer | `server.send_queue` | - | frames of the bus wait in a queue of this size for a writer of their own, so a peer that reads slowly costs the oldest frames and not the bus reader (0 writes each frame at once, the default); every dropped frame is counted as `out_slow_peer`; only in the file |
 | Bus before the key | `server.forward_bus_before_auth` | - | with sessions, frames of the bus are shown to a peer only after it proved its key; `true` shows them from the start (off by default) |
 
@@ -186,7 +186,7 @@ Which versions of the URTC programs work together, and which protocol version ea
 
 ## 🧪 Testing
 
-The suite has 453 tests (`python -m pytest tests -q`): the identifier list, the payload check, the rate limit, the session and its refusals, the options and the configuration file, the command line, a test over a real local socket and the serial end against a fake port. One test skips where its optional dependency is missing. `python -m mypy` type-checks the package and `ruff check .` the sources.
+The suite has 544 tests (`python -m pytest tests -q`): the identifier list, the payload check, the rate limit, the session and its refusals, the options and the configuration file, the command line, a test over a real local socket and the serial end against a fake port. One test skips where its optional dependency is missing. `python -m mypy` type-checks the package and `ruff check .` the sources.
 
 ## 🏗️ Build & Release
 

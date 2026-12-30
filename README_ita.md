@@ -151,7 +151,7 @@ Ogni protezione è attiva per impostazione predefinita e ognuna può essere disa
 | Inattività quando qualcuno aspetta | `server.idle_timeout_waiting_s` | - | un peer che non ha inviato nulla per questo tempo lascia il posto quando un'altra connessione è in attesa (15 secondi per impostazione predefinita, 0 per usare solo il termine di inattività); un peer che si limita ad ascoltare invia `{"type":"ping"}` |
 | Controllo della connessione | `server.keepalive_s` | - | dopo questi secondi di silenzio il sistema chiede se il peer è ancora lì, così che una rete interrotta chiuda la connessione (10 per impostazione predefinita, 0 per non controllare) |
 | Spegnimento alla perdita del peer | `server.safe_off_on_peer_loss` | - | quando un peer che ha inviato un comando di attuatore se ne va, o il gateway viene fermato, alle uscite pericolose viene ordinato di spegnersi (attivo per impostazione predefinita) |
-| Mantenere l'elettromagnete | `server.keep_magnet_on_peer_loss` | - | quello spegnimento lascia l'elettromagnete com'è, perché il pezzo che tiene non cada (attivo per impostazione predefinita); `false` rilascia anche quello. L'arresto di emergenza lo rilascia come prima |
+| Mantenere l'elettromagnete | `server.keep_magnet_on_peer_loss` | - | quello spegnimento lascia l'elettromagnete com'è, perché il pezzo che tiene non cada (attivo per impostazione predefinita); `false` rilascia anche quello. L'arresto di emergenza lo rilascia come prima (provato solo con un bus simulato) |
 | Coda verso il peer | `server.send_queue` | - | i frame del bus attendono in una coda di questa dimensione uno scrittore proprio, così un peer che legge lentamente costa i frame più vecchi e non il lettore del bus (0 scrive ogni frame subito, il valore predefinito); ogni frame scartato è contato come `out_slow_peer`; solo nel file |
 | Bus prima della chiave | `server.forward_bus_before_auth` | - | con le sessioni, i frame del bus vengono mostrati a un peer solo dopo che ha dimostrato la sua chiave; `true` li mostra fin dall'inizio (disattivato per impostazione predefinita) |
 
@@ -186,7 +186,7 @@ Quali versioni dei programmi URTC funzionano insieme, e quale versione del proto
 
 ## 🧪 Test
 
-La suite ha 453 test (`python -m pytest tests -q`): l'elenco degli identificatori, il controllo del payload, il limite di frequenza, la sessione e i suoi rifiuti, le opzioni e il file di configurazione, la riga di comando, un test su un vero socket locale e l'estremità seriale contro una porta simulata. Un test viene saltato se manca la sua dipendenza opzionale. `python -m mypy` controlla i tipi del pacchetto e `ruff check .` il codice.
+La suite ha 544 test (`python -m pytest tests -q`): l'elenco degli identificatori, il controllo del payload, il limite di frequenza, la sessione e i suoi rifiuti, le opzioni e il file di configurazione, la riga di comando, un test su un vero socket locale e l'estremità seriale contro una porta simulata. Un test viene saltato se manca la sua dipendenza opzionale. `python -m mypy` controlla i tipi del pacchetto e `ruff check .` il codice.
 
 ## 🏗️ Compilazione e rilascio
 
