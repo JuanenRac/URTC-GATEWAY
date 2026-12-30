@@ -151,7 +151,7 @@ Jede Schutzfunktion ist standardmäßig aktiv und jede lässt sich abschalten, i
 | Inaktivität, wenn jemand wartet | `server.idle_timeout_waiting_s` | - | ein Teilnehmer, der so lange nichts gesendet hat, gibt den Platz frei, wenn eine andere Verbindung wartet (standardmäßig 15 Sekunden, 0 für nur die Frist für Inaktivität); ein Teilnehmer, der nur zuhört, sendet `{"type":"ping"}` |
 | Verbindungsprüfung | `server.keepalive_s` | - | nach so vielen Sekunden Stille fragt das System, ob der Teilnehmer noch da ist, damit ein getrenntes Netz die Verbindung beendet (standardmäßig 10, 0 für keine Prüfung) |
 | Abschalten beim Verlust des Teilnehmers | `server.safe_off_on_peer_loss` | - | wenn ein Teilnehmer, der einen Aktorbefehl gesendet hat, geht oder das Gateway angehalten wird, erhalten die gefährlichen Ausgänge den Befehl zum Abschalten (standardmäßig an) |
-| Elektromagnet halten | `server.keep_magnet_on_peer_loss` | - | dieses Abschalten lässt den Elektromagneten wie er ist, damit das gehaltene Teil nicht herunterfällt (standardmäßig an); `false` löst auch ihn. Der Not-Halt löst ihn wie bisher |
+| Elektromagnet halten | `server.keep_magnet_on_peer_loss` | - | dieses Abschalten lässt den Elektromagneten wie er ist, damit das gehaltene Teil nicht herunterfällt (standardmäßig an); `false` löst auch ihn. Der Not-Halt löst ihn wie bisher (nur gegen einen simulierten Bus getestet) |
 | Warteschlange zum Teilnehmer | `server.send_queue` | - | die Frames des Busses warten in einer Warteschlange dieser Größe auf einen eigenen Schreiber, sodass ein Teilnehmer, der langsam liest, die ältesten Frames kostet und nicht den Busleser (0 schreibt jeden Frame sofort, der Standard); jeder verworfene Frame wird als `out_slow_peer` gezählt; nur in der Datei |
 | Bus vor dem Schlüssel | `server.forward_bus_before_auth` | - | mit Sitzungen werden Frames des Busses einem Teilnehmer erst gezeigt, nachdem er seinen Schlüssel nachgewiesen hat; `true` zeigt sie von Anfang an (standardmäßig aus) |
 
@@ -186,7 +186,7 @@ Welche Versionen der URTC-Programme zusammenarbeiten und welche Protokollversion
 
 ## 🧪 Tests
 
-Die Suite hat 453 Tests (`python -m pytest tests -q`): die Kennungsliste, die Nutzdatenprüfung, die Ratenbegrenzung, die Sitzung und ihre Ablehnungen, die Optionen und die Konfigurationsdatei, die Befehlszeile, ein Test über einen echten lokalen Socket und das serielle Ende gegen einen Schein-Port. Ein Test wird übersprungen, wenn seine optionale Abhängigkeit fehlt. `python -m mypy` prüft die Typen des Pakets und `ruff check .` den Quelltext.
+Die Suite hat 544 Tests (`python -m pytest tests -q`): die Kennungsliste, die Nutzdatenprüfung, die Ratenbegrenzung, die Sitzung und ihre Ablehnungen, die Optionen und die Konfigurationsdatei, die Befehlszeile, ein Test über einen echten lokalen Socket und das serielle Ende gegen einen Schein-Port. Ein Test wird übersprungen, wenn seine optionale Abhängigkeit fehlt. `python -m mypy` prüft die Typen des Pakets und `ruff check .` den Quelltext.
 
 ## 🏗️ Build und Veröffentlichung
 

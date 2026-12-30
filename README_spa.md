@@ -151,7 +151,7 @@ Cada protección está activada por defecto y cualquiera puede desactivarse, en 
 | Inactividad cuando alguien espera | `server.idle_timeout_waiting_s` | - | un interlocutor que no ha enviado nada en este tiempo deja el sitio cuando otra conexión está esperando (15 segundos por defecto, 0 para usar solo el plazo de inactividad); un interlocutor que solo escucha envía `{"type":"ping"}` |
 | Comprobación de la conexión | `server.keepalive_s` | - | tras estos segundos de silencio el sistema pregunta si el interlocutor sigue ahí, de modo que una red cortada termina la conexión (10 por defecto, 0 para no comprobar) |
 | Apagado al perder al interlocutor | `server.safe_off_on_peer_loss` | - | cuando un interlocutor que envió una orden de actuador se va, o se detiene la pasarela, se manda apagar las salidas peligrosas (activado por defecto) |
-| Mantener el electroimán | `server.keep_magnet_on_peer_loss` | - | ese apagado deja el electroimán como está, para que no se caiga la pieza que sujeta (activado por defecto); `false` lo suelta también. La parada de emergencia lo suelta como hasta ahora |
+| Mantener el electroimán | `server.keep_magnet_on_peer_loss` | - | ese apagado deja el electroimán como está, para que no se caiga la pieza que sujeta (activado por defecto); `false` lo suelta también. La parada de emergencia lo suelta como hasta ahora (probado solo contra un bus simulado) |
 | Cola hacia el interlocutor | `server.send_queue` | - | las tramas del bus esperan en una cola de este tamaño a un escritor propio, de modo que un interlocutor que lee despacio cuesta las tramas más antiguas y no el lector del bus (0 escribe cada trama al instante, el valor por defecto); cada trama descartada se cuenta como `out_slow_peer`; solo en el fichero |
 | Bus antes de la clave | `server.forward_bus_before_auth` | - | con sesiones, las tramas del bus solo se muestran a un interlocutor después de que demuestre su clave; `true` se las muestra desde el principio (desactivado por defecto) |
 
@@ -186,7 +186,7 @@ Qué versiones de los programas de URTC funcionan juntas, y qué versión del pr
 
 ## 🧪 Pruebas
 
-La suite tiene 453 pruebas (`python -m pytest tests -q`): la lista de identificadores, la comprobación de la carga, el límite de frecuencia, la sesión y sus rechazos, las opciones y el archivo de configuración, la línea de comandos, una prueba sobre un socket local real y el extremo serie contra un puerto simulado. Una prueba se omite si falta su dependencia opcional. `python -m mypy` revisa los tipos del paquete y `ruff check .` el código.
+La suite tiene 544 pruebas (`python -m pytest tests -q`): la lista de identificadores, la comprobación de la carga, el límite de frecuencia, la sesión y sus rechazos, las opciones y el archivo de configuración, la línea de comandos, una prueba sobre un socket local real y el extremo serie contra un puerto simulado. Una prueba se omite si falta su dependencia opcional. `python -m mypy` revisa los tipos del paquete y `ruff check .` el código.
 
 ## 🏗️ Compilación y publicación
 

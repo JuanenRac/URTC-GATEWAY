@@ -151,7 +151,7 @@ Cada proteção está ativada por omissão e qualquer uma pode ser desativada, n
 | Inatividade quando alguém espera | `server.idle_timeout_waiting_s` | - | um par que não enviou nada durante este tempo cede o lugar quando outra ligação está à espera (15 segundos por omissão, 0 para usar apenas o prazo de inatividade); um par que só escuta envia `{"type":"ping"}` |
 | Verificação da ligação | `server.keepalive_s` | - | após estes segundos de silêncio o sistema pergunta se o par ainda está presente, para que uma rede cortada termine a ligação (10 por omissão, 0 para não verificar) |
 | Desligar ao perder o par | `server.safe_off_on_peer_loss` | - | quando um par que enviou um comando de atuador sai, ou a passagem é parada, é dada ordem de desligar às saídas perigosas (ativo por omissão) |
-| Manter o eletroíman | `server.keep_magnet_on_peer_loss` | - | esse desligar deixa o eletroíman como está, para que a peça que segura não caia (ativo por omissão); `false` solta-o também. A paragem de emergência solta-o como até agora |
+| Manter o eletroíman | `server.keep_magnet_on_peer_loss` | - | esse desligar deixa o eletroíman como está, para que a peça que segura não caia (ativo por omissão); `false` solta-o também. A paragem de emergência solta-o como até agora (testado apenas com um barramento simulado) |
 | Fila para o par | `server.send_queue` | - | as tramas do barramento esperam numa fila deste tamanho por um escritor próprio, pelo que um par que lê devagar custa as tramas mais antigas e não o leitor do barramento (0 escreve cada trama de imediato, o valor por omissão); cada trama descartada é contada como `out_slow_peer`; só no ficheiro |
 | Barramento antes da chave | `server.forward_bus_before_auth` | - | com sessões, as tramas do barramento só são mostradas a um par depois de ele provar a sua chave; `true` mostra-as desde o início (desativado por omissão) |
 
@@ -186,7 +186,7 @@ As versões dos programas URTC que funcionam em conjunto, e a versão do protoco
 
 ## 🧪 Testes
 
-O conjunto tem 453 testes (`python -m pytest tests -q`): a lista de identificadores, a verificação da carga, o limite de frequência, a sessão e as suas recusas, as opções e o ficheiro de configuração, a linha de comandos, um teste sobre um socket local real e o extremo série contra uma porta simulada. Um teste é ignorado quando falta a sua dependência opcional. `python -m mypy` verifica os tipos do pacote e `ruff check .` o código.
+O conjunto tem 544 testes (`python -m pytest tests -q`): a lista de identificadores, a verificação da carga, o limite de frequência, a sessão e as suas recusas, as opções e o ficheiro de configuração, a linha de comandos, um teste sobre um socket local real e o extremo série contra uma porta simulada. Um teste é ignorado quando falta a sua dependência opcional. `python -m mypy` verifica os tipos do pacote e `ruff check .` o código.
 
 ## 🏗️ Compilação e publicação
 

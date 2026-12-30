@@ -17,6 +17,8 @@ All notable changes to this project are documented here.
 
 - **More of the service is tested:** the answer of an SLCAN adapter (carriage return, bell, silence), a connection that cannot be polled, a writer that fails or has nothing to write, a bus that fails, a full queue of a peer that stopped reading (frames dropped and counted, with and without statistics), the key file whose readers cannot be checked and the flags that switch the actuator commands off and on. 13 new tests, deterministic, and the README says 508 tests.
 
+- **README:** the testing section states the current number of tests (544), and the option that keeps the electromagnet says that it is tested against a simulated bus only.
+
 ## [0.1.6] - Line limit of the network port, author headers and current shared copies
 
 ### Changed
