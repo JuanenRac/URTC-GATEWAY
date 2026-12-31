@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.7] - Outputs off and dead connections released when the peer is lost
+
 - **Losing the peer no longer drops what the electromagnet holds:** the switch-off on a lost peer (or a stopped gateway) now leaves the electromagnet as it is and still switches off the rest (`server.keep_magnet_on_peer_loss`, on by default; `false` releases it as before). The emergency stop releases it as before.
 
 - **README:** the options table lists the idle deadline while somebody waits, the connection check, the switch-off on a lost peer and the electromagnet; 544 tests.
