@@ -207,6 +207,7 @@ The suite has 569 tests (`python -m pytest tests -q`): the identifier list, the 
 URTC-GATEWAY/
 ├── src/urtc_gateway/                                the gateway: identifier list, policy, rate limit, session keys, options, TCP and serial ends, command line
 ├── docs/                                            the options (POLICY.md) and the generated table of identifiers
+├── examples/                                        a small client that proves a key and asks for the state
 ├── tests/                                           unit tests, one on a real socket
 ├── tools/                                           make_id_table.py and shared tools
 ├── images/                                          banner, icon, README pictures and screenshots

@@ -207,6 +207,7 @@ python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777
 URTC-GATEWAY/
 ├── src/urtc_gateway/                                网关：标识符列表、策略、速率限制、会话密钥、选项、TCP 和串口端以及命令行
 ├── docs/                                            选项 (POLICY.md) 和生成的标识符表
+├── examples/                                        证明密钥并查询状态的小型客户端
 ├── tests/                                           每项保护的单元测试，以及通过真实本地套接字的测试
 ├── tools/                                           make_id_table.py 以及共用的 CI 和图片工具
 ├── images/                                          横幅图、图标、图片和屏幕截图

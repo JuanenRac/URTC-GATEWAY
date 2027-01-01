@@ -207,6 +207,7 @@ Die Suite hat 569 Tests (`python -m pytest tests -q`): die Kennungsliste, die Nu
 URTC-GATEWAY/
 ├── src/urtc_gateway/                                das Gateway: Bezeichnerliste, Richtlinie, Ratenbegrenzung, Sitzungsschlüssel, Optionen, TCP- und serielle Enden, Befehlszeile
 ├── docs/                                            die Optionen (POLICY.md) und die erzeugte Bezeichnertabelle
+├── examples/                                        ein kleiner Client, der einen Schlüssel nachweist und den Zustand abfragt
 ├── tests/                                           Unit-Tests jeder Schutzfunktion und ein Test über einen echten lokalen Socket
 ├── tools/                                           make_id_table.py und die gemeinsamen CI- und Bild-Werkzeuge
 ├── images/                                          Banner, Symbol, README-Bilder und Screenshots

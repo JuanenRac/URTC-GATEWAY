@@ -207,6 +207,7 @@ python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777
 URTC-GATEWAY/
 ├── src/urtc_gateway/                                ゲートウェイ：識別子リスト、ポリシー、レート制限、セッションキー、オプション、TCP とシリアルの端、コマンドライン
 ├── docs/                                            オプション (POLICY.md) と生成された識別子の表
+├── examples/                                        鍵を証明して状態を問い合わせる小さなクライアント
 ├── tests/                                           各保護のユニットテストと実際のローカルソケットでのテスト
 ├── tools/                                           make_id_table.py と共有の CI・画像ツール
 ├── images/                                          バナー、アイコン、画像、スクリーンショット

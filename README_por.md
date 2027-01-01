@@ -207,6 +207,7 @@ O conjunto tem 569 testes (`python -m pytest tests -q`): a lista de identificado
 URTC-GATEWAY/
 ├── src/urtc_gateway/                                a gateway: lista de identificadores, política, limite de taxa, chaves de sessão, opções, extremos TCP e série e linha de comandos
 ├── docs/                                            as opções (POLICY.md) e a tabela gerada de identificadores
+├── examples/                                        um cliente pequeno que prova uma chave e pede o estado
 ├── tests/                                           testes unitários de cada proteção e um teste sobre um socket local real
 ├── tools/                                           make_id_table.py e as ferramentas partilhadas de CI e imagens
 ├── images/                                          faixa, ícone, imagens e capturas do README

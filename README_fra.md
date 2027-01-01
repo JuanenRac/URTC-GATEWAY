@@ -207,6 +207,7 @@ La suite compte 569 tests (`python -m pytest tests -q`) : la liste d'identifiant
 URTC-GATEWAY/
 ├── src/urtc_gateway/                                la passerelle : liste d'identifiants, politique, limite de débit, clés de session, options, extrémités TCP et série, ligne de commande
 ├── docs/                                            les options (POLICY.md) et le tableau généré des identifiants
+├── examples/                                        un petit client qui prouve une clé et demande l’état
 ├── tests/                                           tests unitaires de chaque protection et un test sur une vraie socket locale
 ├── tools/                                           make_id_table.py et les outils partagés de CI et d'images
 ├── images/                                          bannière, icône, images et captures du README

@@ -207,6 +207,7 @@ La suite tiene 569 pruebas (`python -m pytest tests -q`): la lista de identifica
 URTC-GATEWAY/
 ├── src/urtc_gateway/                                la pasarela: lista de identificadores, política, límite de tasa, claves de sesión, opciones, extremos TCP y serie y línea de comandos
 ├── docs/                                            las opciones (POLICY.md) y la tabla generada de identificadores
+├── examples/                                        un cliente pequeño que demuestra una clave y pide el estado
 ├── tests/                                           pruebas unitarias de cada protección y una prueba sobre un socket local real
 ├── tools/                                           make_id_table.py y las herramientas compartidas de CI e imágenes
 ├── images/                                          banner, icono, imágenes y capturas del README
