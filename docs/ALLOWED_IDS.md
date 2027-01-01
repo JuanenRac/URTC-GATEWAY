@@ -113,3 +113,16 @@
 | 0x7FD | AUTHORIZE_DOWNGRADE | refused (dangerous) | refused |
 | 0x7FE | READBACK | refused (dangerous) | forwarded |
 | 0x7FF | READBACK_PAGE_ACK | refused (dangerous) | refused |
+
+## The stop of the stack and several heads on one bus
+
+| Identifier | Name | Towards the bus | Towards the network |
+|---|---|---|---|
+| 0x001 | ESTOP | forwarded (a stop is never held back) | forwarded |
+| 0x400 | MN_DISCOVER | forwarded | refused |
+| 0x401 | MN_SELECT | forwarded | refused |
+| 0x402 | MN_SAFE_STOP | forwarded (a stop is never held back) | refused |
+| 0x420-0x43F | MN_NODE_INFO | refused | forwarded |
+| 0x440-0x45F | MN_NODE_STATUS | refused | forwarded |
+| 0x460-0x47F | MN_NODE_CMD | forwarded (status query only) | refused |
+| 0x480-0x49F | MN_NODE_RESP | refused | forwarded |

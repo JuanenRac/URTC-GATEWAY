@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The stop of the stack passes:** the stop identifier, the status query addressed to a node and what the other heads answer are on the list, and a stop from the bus is not held back by the outbound rate.
+- **Switching off is not blocked by the rate limit:** "off" frames and stops have a reserve of their own (`rate.off_hz`, `rate.off_burst`).
+- **A lost adapter is said:** the peer gets `bus_error` and the program ends with exit status 3; frames the adapter refuses are counted and said.
+- **One program per port on Windows,** and a line that is not of this protocol ends a connection that has not proved a key.
+- **The version script writes the file that holds the version** and fails without writing when it is not there.
+
+### Changed
+
+- **The warning for unlocked dangerous identifiers** says that a firmware update cannot be completed through the gateway.
+- **Level of evidence: tried on a bench.** 562 tests.
+
 ## [0.1.7] - Outputs off and dead connections released when the peer is lost
 
 - **Losing the peer no longer drops what the electromagnet holds:** the switch-off on a lost peer (or a stopped gateway) now leaves the electromagnet as it is and still switches off the rest (`server.keep_magnet_on_peer_loss`, on by default; `false` releases it as before). The emergency stop releases it as before.

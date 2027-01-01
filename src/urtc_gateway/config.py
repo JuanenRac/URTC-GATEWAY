@@ -48,6 +48,8 @@ class RateOptions:
     global_burst: float = 50.0
     dangerous_hz: float = 1.0                 # the limit of an unlocked dangerous identifier
     dangerous_burst: float = 2.0
+    off_hz: float = 20.0                      # a reserve, per identifier, for the orders that switch off or stop when the rest of the budget is used up (0 = no reserve)
+    off_burst: float = 10.0
     overrides: dict[str, list[float]] = field(default_factory=dict)   # "0x160": [rate, burst]
 
 
@@ -240,7 +242,8 @@ def warnings(config: GatewayConfig) -> list[str]:
     if not config.whitelist.enabled:
         out.append("the identifier list is OFF: every identifier from the network crosses to the bus, bootloader included")
     elif config.whitelist.unlock_dangerous:
-        out.append("dangerous identifiers are UNLOCKED: the bootloader, the slave update and the persistent settings can be reached from the network")
+        out.append("dangerous identifiers are UNLOCKED: the bootloader, the slave update and the persistent settings can be reached from the network "
+                   "(a firmware update cannot be completed through the gateway: its rate limit drops the data; use the flasher on the bus)")
     if config.whitelist.extra_allow:
         out.append("identifiers added to the list by hand: " + ", ".join(f"0x{i:03X}" for i in config.whitelist.extra_allow))
     if config.whitelist.actuator_peers:

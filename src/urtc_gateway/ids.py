@@ -59,6 +59,38 @@ def actuator_ids() -> frozenset[int]:
     return frozenset(i for i, m in _from_hosts().items() if m["group"] not in QUIET_GROUPS and not m["name"].startswith("QUERY_"))
 
 
+# ---- the emergency stop of the stack and the multinode extension: identifiers of the specification that are outside its table of messages ------------
+ESTOP_ID: int = proto.ESTOP_CAN_ID
+_NODES: int = proto.MN_NODE_MAX
+MN_HOST_IDS = frozenset({proto.MN_ID_DISCOVER, proto.MN_ID_SELECT, proto.MN_ID_SAFE_STOP})
+MN_NODE_CMD_BASE = 0x460
+MN_NODE_RESP_BASE = 0x480
+MN_NODE_CMD_IDS = frozenset(range(MN_NODE_CMD_BASE, MN_NODE_CMD_BASE + _NODES))
+MN_FROM_NODE_IDS = frozenset(range(proto.MN_ID_NODE_INFO_BASE, proto.MN_ID_NODE_INFO_BASE + _NODES)) \
+    | frozenset(range(proto.MN_ID_NODE_STATUS_BASE, proto.MN_ID_NODE_STATUS_BASE + _NODES)) \
+    | frozenset(range(MN_NODE_RESP_BASE, MN_NODE_RESP_BASE + _NODES))
+MN_CMD_FUNC_STATUS = 0x110     # the only function the firmware takes in a node-addressed command: a read
+
+
+def stack_inbound_ids() -> frozenset[int]:
+    """What a host sends that is not in the table of messages: the stop frame 0x001 and the host side of the multinode extension."""
+    return frozenset({ESTOP_ID}) | MN_HOST_IDS | MN_NODE_CMD_IDS
+
+
+def estop_is_way_out(data: bytes) -> bool:
+    """True for a well-formed release or "all is well" heartbeat on 0x001. Every other frame on 0x001 is a stop to the heads, malformed ones included."""
+    if len(data) != 8 or data[6] != data[0] ^ 0xFF or data[7] != data[1] ^ 0xFF or data[2] != 0x00:
+        return False
+    return data[0] in (0x02, 0x03) and data[1] == 0x00
+
+
+def is_stop(can_id: int, data: bytes) -> bool:
+    """True for a frame that only stops: a trip (or anything malformed) on 0x001, and the multinode safe stop."""
+    if can_id == ESTOP_ID:
+        return not estop_is_way_out(data)
+    return can_id == proto.MN_ID_SAFE_STOP and len(data) == 1
+
+
 def safe_off_frames(keep_magnet: bool = False) -> list[tuple[int, bytes]]:
     """The "off" of every output the firmware understands, whatever tool is fitted (the same list as the emergency stop of the tester): heaters to 0, laser, drill,
     UV and layer fan to 0, the electromagnet released, 0 steps to the steppers and the crimper. The hotend fan is left alone, as the nozzle may still be hot.
@@ -85,14 +117,26 @@ def rack_ids() -> frozenset[int]:
 
 def outbound_ids() -> frozenset[int]:
     from_boards = frozenset(i for i, m in MESSAGES.items() if m["direction"] in ("board_to_host", "both"))
-    return from_boards | frozenset(i for i, direction in RACK_DIRECTIONS.items() if direction == "rack_to_host")
+    from_rack = frozenset(i for i, direction in RACK_DIRECTIONS.items() if direction == "rack_to_host")
+    return from_boards | from_rack | MN_FROM_NODE_IDS | {ESTOP_ID}      # a stop raised on the bus is shown to the peer too
 
 
 def name_of(can_id: int) -> str:
     info = MESSAGES.get(can_id)
     if info:
         return info["name"]
-    return "RACK_" + RACK_NAMES[can_id] if can_id in RACK_NAMES else f"0x{can_id:03X}"
+    if can_id in RACK_NAMES:
+        return "RACK_" + RACK_NAMES[can_id]
+    if can_id == ESTOP_ID:
+        return "ESTOP"
+    named = {proto.MN_ID_DISCOVER: "MN_DISCOVER", proto.MN_ID_SELECT: "MN_SELECT", proto.MN_ID_SAFE_STOP: "MN_SAFE_STOP"}
+    if can_id in named:
+        return named[can_id]
+    for base, label in ((proto.MN_ID_NODE_INFO_BASE, "MN_NODE_INFO"), (proto.MN_ID_NODE_STATUS_BASE, "MN_NODE_STATUS"),
+                        (MN_NODE_CMD_BASE, "MN_NODE_CMD"), (MN_NODE_RESP_BASE, "MN_NODE_RESP")):
+        if base <= can_id < base + _NODES:
+            return label
+    return f"0x{can_id:03X}"
 
 
 def table_markdown() -> str:
@@ -109,4 +153,16 @@ def table_markdown() -> str:
         else:
             to_bus = "refused"
         lines.append(f"| 0x{can_id:03X} | {name_of(can_id)} | {to_bus} | {'forwarded' if can_id in outbound else 'refused'} |")
+    last = _NODES - 1
+    lines += ["", "## The stop of the stack and several heads on one bus", "",
+              "| Identifier | Name | Towards the bus | Towards the network |", "|---|---|---|---|",
+              f"| 0x{ESTOP_ID:03X} | ESTOP | forwarded (a stop is never held back) | forwarded |",
+              f"| 0x{proto.MN_ID_DISCOVER:03X} | MN_DISCOVER | forwarded | refused |",
+              f"| 0x{proto.MN_ID_SELECT:03X} | MN_SELECT | forwarded | refused |",
+              f"| 0x{proto.MN_ID_SAFE_STOP:03X} | MN_SAFE_STOP | forwarded (a stop is never held back) | refused |"]
+    for base, label, to_bus, to_net in ((proto.MN_ID_NODE_INFO_BASE, "MN_NODE_INFO", "refused", "forwarded"),
+                                        (proto.MN_ID_NODE_STATUS_BASE, "MN_NODE_STATUS", "refused", "forwarded"),
+                                        (MN_NODE_CMD_BASE, "MN_NODE_CMD", "forwarded (status query only)", "refused"),
+                                        (MN_NODE_RESP_BASE, "MN_NODE_RESP", "refused", "forwarded")):
+        lines.append(f"| 0x{base:03X}-0x{base + last:03X} | {label} | {to_bus} | {to_net} |")
     return "\n".join(lines) + "\n"

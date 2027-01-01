@@ -64,6 +64,12 @@ def _field_problem(field: dict, data: bytes) -> str | None:
 
 def payload_problem(can_id: int, data: bytes) -> str | None:
     """None when the frame is one the specification allows a host to send, else a sentence saying why not."""
+    if can_id == ids.ESTOP_ID:
+        return None   # any frame on the stop identifier that is not a well-formed way out is a stop to the heads
+    if can_id in ids.MN_NODE_CMD_IDS:
+        if len(data) < 2 or int.from_bytes(data[:2], "big") != ids.MN_CMD_FUNC_STATUS:
+            return "a node-addressed command takes only the status query"
+        return None
     candidates = [lay for lay in LAYOUTS_BY_ID.get(can_id, []) if lay["role"] == "request"]
     if not candidates:
         return None   # nothing to compare with (an identifier that has only an answer layout is refused by the list, not here)
@@ -88,12 +94,25 @@ class Limits:
             overrides.setdefault(can_id, (r.dangerous_hz, r.dangerous_burst))
         self.inbound = RateLimiter(r.global_hz, r.global_burst, r.per_id_hz, r.per_id_burst, overrides) if r.enabled and r.global_hz > 0 and r.per_id_hz > 0 else None
         self.outbound = TokenBucket(config.outbound.rate_hz, max(1.0, config.outbound.rate_hz / 10)) if config.outbound.enabled and config.outbound.rate_hz > 0 else None
+        # a budget of their own for the orders that switch off or stop, one per identifier, so that a peer that used up the rest can still stop
+        self.off_frames = frozenset(ids.safe_off_frames()) | {(0x170, bytes(2))}      # the printer off in the length its layout takes
+        self.reserve_rate = (r.off_hz, r.off_burst)
+        self.reserve: dict[int, TokenBucket] = {}
+
+    def allow_off(self, can_id: int, data: bytes, now_s: float) -> bool:
+        """Take from the reserve, when the frame is an "off" or a stop."""
+        if self.reserve_rate[0] <= 0 or not ((can_id, bytes(data)) in self.off_frames or ids.is_stop(can_id, data)):
+            return False
+        bucket = self.reserve.get(can_id)
+        if bucket is None:
+            bucket = self.reserve[can_id] = TokenBucket(*self.reserve_rate)
+        return bucket.allow(now_s)
 
 
 class Policy:
     def __init__(self, config: GatewayConfig, guard: UpdateGuard | None = None, limits: Limits | None = None) -> None:
         self.config = config
-        base = set(ids.inbound_ids())
+        base = set(ids.inbound_ids()) | ids.stack_inbound_ids()
         if config.whitelist.unlock_dangerous:
             base |= ids.dangerous_ids()
         base |= set(config.whitelist.extra_allow)
@@ -103,6 +122,7 @@ class Policy:
         self.actuators = ids.actuator_ids()
         self.outbound = ids.outbound_ids()
         limits = limits if limits is not None else Limits(config)
+        self.limits = limits
         self.limiter = limits.inbound
         self.guard = guard if guard is not None else UpdateGuard(config.update_image.header)
         self.outbound_bucket = limits.outbound
@@ -120,13 +140,14 @@ class Policy:
                 if reason and can_id in self.dangerous:
                     return Decision(False, "dangerous", f"0x{can_id:03X} {ids.name_of(can_id)} is refused: {reason}")
                 return Decision(False, "not_listed", f"0x{can_id:03X} is not an identifier a host sends")
-        if not wl.allow_actuators and can_id in self.actuators and not (peer and peer in wl.actuator_peers):
+        way_out = can_id == ids.ESTOP_ID and ids.estop_is_way_out(data)     # it ends a stop: as much a command as moving an output
+        if not wl.allow_actuators and (can_id in self.actuators or way_out) and not (peer and peer in wl.actuator_peers):
             return Decision(False, "actuator", f"0x{can_id:03X} {ids.name_of(can_id)} moves, heats or switches an output and this peer may not send it")
         if self.config.payload.enabled:
             problem = payload_problem(can_id, data)
             if problem:
                 return Decision(False, "bad_payload", f"0x{can_id:03X}: {problem}")
-        if self.limiter is not None and not self.limiter.allow(can_id, now_s):
+        if self.limiter is not None and not self.limiter.allow(can_id, now_s) and not self.limits.allow_off(can_id, data, now_s):
             return Decision(False, "rate_limited", f"0x{can_id:03X} is sent too often")
         # the frames of a firmware update: the header inside the image (see update_guard.py); only a frame that is going to cross is looked at
         verdict = self.guard.check(can_id, data)
@@ -138,6 +159,6 @@ class Policy:
         if self.config.outbound.enabled:
             if can_id not in self.outbound:
                 return Decision(False, "not_listed", f"0x{can_id:03X} is not an identifier a board sends")
-            if self.outbound_bucket is not None and not self.outbound_bucket.allow(now_s):
+            if can_id != ids.ESTOP_ID and self.outbound_bucket is not None and not self.outbound_bucket.allow(now_s):
                 return Decision(False, "rate_limited", "too many frames towards the network")
         return OK

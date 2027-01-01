@@ -220,6 +220,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         serve.run(config, keys, bus, stop)
     except KeyboardInterrupt:
         stop.set()
+    except serve.BusLost as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 3
     except OSError as error:      # the port is taken, or the address is not one of this computer
         print(f"error: cannot listen on {config.server.host} port {config.server.port}: {error}", file=sys.stderr)
         return 2

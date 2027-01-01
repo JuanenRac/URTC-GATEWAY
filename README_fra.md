@@ -19,13 +19,13 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.7-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-544-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-562-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Point d'honnêteté : ce qui fonctionne réellement aujourd'hui :** ce dépôt contient une passerelle écrite comme un logiciel : la liste des identifiants est produite à partir de la spécification du protocole, la charge utile de chaque trame est contrôlée par rapport à elle, la cadence est limitée et un pair doit prouver qu'il détient une clé. Le tout est testé en CI avec des simulations et un socket local. Il n'a jamais été relié à un vrai bus CAN, à un adaptateur ou à une carte, et aucune installation ne l'utilise encore. Les têtes de chauffage, de laser et de soudure ont toujours besoin des mesures matérielles du modèle de menaces : un verrouillage qu'aucune trame ne peut fermer, un bus fermé et un arrêt qui coupe l'alimentation.
+**Point d'honnêteté : ce qui fonctionne réellement aujourd'hui :** ce dépôt contient une passerelle écrite comme un logiciel : la liste des identifiants est produite à partir de la spécification du protocole, la charge utile de chaque trame est contrôlée par rapport à elle, la cadence est limitée et un pair doit prouver qu'il détient une clé. Le tout est testé en CI avec des simulations et un socket local. La passerelle a été essayée au banc avec une vraie carte en USB-CAN ; aucune installation ne l'utilise encore, et ce qui a changé depuis n'est testé qu'avec des simulations.
 
 ---
 
@@ -37,10 +37,10 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.7` |
 | Maturité | Ébauche |
-| Tests | 544 |
+| Tests | 562 |
 | Technologie | Python / CAN / HMAC |
 | Cible | Le PC de la personne qui l'utilise |
-| Sur matériel réel | Simulé seulement : testé avec des émulateurs, des doubles de test ou des simulateurs ; aucune exécution sur du matériel réel n'est consignée pour cette version |
+| Sur matériel réel | Essayé au banc avec une vraie carte en USB-CAN ; les changements faits depuis ne sont testés qu'avec des doubles ou un simulateur |
 
 **Aller à :** [Présentation](#-présentation) · [Architecture](#-architecture) · [Sécurité](#-sécurité-et-protection) · [Interfaces](#-interfaces) · [Configuration](#-configuration) · [Démarrage rapide](#-démarrage-rapide) · [Tests](#-tests) · [Structure](#-structure-du-dépôt) · [Liés](#-projets-liés)
 
@@ -51,10 +51,10 @@ GPL-3.0-or-later - see LICENSE
 
 | Partie | État | Ce que le dépôt peut démontrer |
 | --- | :---: | --- |
-| Logiciel | 🟡 | Fonctionne sur un PC et face au simulateur ; jamais utilisé avec une vraie carte. |
+| Logiciel | 🟡 | Fonctionne sur un PC et face au simulateur ; essayé au banc avec une vraie carte. |
 | Tests | 🟡 | La suite de tests passe dans la CI à chaque push. |
-| Matériel réel | 🟠 | Pas encore d'essai sur une vraie carte : l'essai au banc reste à faire. |
-| Sécurité | 🟡 | Ne laisse passer que les identifiants listés et limite leur cadence ; vérifié sur PC, jamais devant un vrai bus. |
+| Matériel réel | 🟡 | Essayé au banc avec une vraie carte ; pas en usage quotidien, et les derniers changements n'y ont pas été rejoués. |
+| Sécurité | 🟡 | Ne laisse passer que les identifiants listés et limite leur cadence ; vérifié sur PC ; les règles les plus récentes jamais sur un vrai bus. |
 | Interface et protocoles | 🟡 | Les routes ou les messages proposés sont documentés et testés avec un client ; tous les clients ne les ont pas encore utilisés |
 | Documentation | 🟡 | README en huit langues et documents de référence ; les traductions n'ont pas été relues par des locuteurs natifs. |
 
@@ -186,7 +186,7 @@ Les versions des programmes URTC qui fonctionnent ensemble, et la version du pro
 
 ## 🧪 Tests
 
-La suite compte 544 tests (`python -m pytest tests -q`) : la liste d'identifiants, le contrôle de la charge, la limite de cadence, la session et ses refus, les options et le fichier de configuration, la ligne de commande, un test sur un vrai socket local et l'extrémité série face à un port simulé. Un test est ignoré quand sa dépendance optionnelle manque. `python -m mypy` vérifie les types du paquet et `ruff check .` le code.
+La suite compte 562 tests (`python -m pytest tests -q`) : la liste d'identifiants, le contrôle de la charge, la limite de cadence, la session et ses refus, les options et le fichier de configuration, la ligne de commande, un test sur un vrai socket local et l'extrémité série face à un port simulé. Un test est ignoré quand sa dépendance optionnelle manque. `python -m mypy` vérifie les types du paquet et `ruff check .` le code.
 
 ## 🏗️ Compilation et publication
 
@@ -228,7 +228,7 @@ URTC-GATEWAY/
 
 **Limites connues aujourd'hui**
 
-* Elle n'a jamais été connectée à un vrai bus CAN, un adaptateur ou une carte, et aucune installation ne l'utilise encore ; elle est testée en CI avec des simulations et un socket local.
+* La passerelle a été essayée au banc avec une vraie carte en USB-CAN ; aucune installation ne l'utilise encore, et ce qui a changé depuis n'est testé qu'avec des simulations.
 * Les têtes de chauffage, de laser et de soudure exigent toujours les mesures matérielles du modèle de menaces : un verrouillage qu'aucune trame ne peut fermer, un bus fermé et un arrêt qui coupe l'alimentation.
 * Elle ne chiffre pas et n'arrête pas un pair qui détient la clé et se comporte mal.
 

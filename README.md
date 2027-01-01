@@ -19,13 +19,13 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.7-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-544-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-562-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Honesty check - what actually runs today:** this repository holds a gateway written as software: the list of identifiers is made from the protocol specification, the payload of every frame is checked against it, the rate is limited, and a peer has to prove it holds a key. All of it is tested in CI with fakes and a local socket. It has never been connected to a real CAN bus, an adapter or a board, and no installation uses it yet. The heating, laser and welding heads still need the hardware measures of the threat model: an interlock that no frame can close, a closed bus and a stop that cuts power.
+**Honesty check - what actually runs today:** this repository holds a gateway written as software: the list of identifiers is made from the protocol specification, the payload of every frame is checked against it, the rate is limited, and a peer has to prove it holds a key. All of it is tested in CI with fakes and a local socket. It has been tried on a bench with a real board over USB-CAN; no installation uses it yet, and what changed since then is tested only with fakes.
 
 ---
 
@@ -37,10 +37,10 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.7` |
 | Maturity | Scaffolding |
-| Tests | 544 |
+| Tests | 562 |
 | Stack | Python / CAN / HMAC |
 | Target | The PC of the person using it |
-| On real hardware | Simulated only: tested against emulators, fakes or simulators; no run on real hardware is recorded for this version |
+| On real hardware | Tried on a bench with a real board over USB-CAN; the changes made since then are tested only with fakes or a simulator |
 
 **Jump to:** [Overview](#-overview) · [Architecture](#-architecture) · [Security](#-security--safety) · [Interfaces](#-interfaces) · [Configuration](#-configuration) · [Quick start](#-quick-start) · [Testing](#-testing) · [Structure](#-repository-structure) · [Related](#-related-projects)
 
@@ -51,10 +51,10 @@ GPL-3.0-or-later - see LICENSE
 
 | Part | Status | What the repository can show |
 | --- | :---: | --- |
-| Software | 🟡 | Works on a PC and against the simulator; never run against a real board. |
+| Software | 🟡 | Works on a PC and against the simulator; tried on a bench with a real board. |
 | Tests | 🟡 | The test suite passes in the CI on every push. |
-| Real hardware | 🟠 | No run on a real board yet: the bench test is still pending. |
-| Security | 🟡 | Lets only listed identifiers through and limits their rate; checked on a PC, never in front of a real bus. |
+| Real hardware | 🟡 | Tried on a bench with a real board; not in daily use, and the latest changes have not been repeated on it. |
+| Security | 🟡 | Lets only listed identifiers through and limits their rate; checked on a PC; the latest rules never on a real bus. |
 | Interface and protocols | 🟡 | The routes or messages it offers are documented and tested with a client; not every client has used them yet |
 | Documentation | 🟡 | README in eight languages and reference documents; the translations were not reviewed by native speakers. |
 
@@ -186,7 +186,7 @@ Which versions of the URTC programs work together, and which protocol version ea
 
 ## 🧪 Testing
 
-The suite has 544 tests (`python -m pytest tests -q`): the identifier list, the payload check, the rate limit, the session and its refusals, the options and the configuration file, the command line, a test over a real local socket and the serial end against a fake port. One test skips where its optional dependency is missing. `python -m mypy` type-checks the package and `ruff check .` the sources.
+The suite has 562 tests (`python -m pytest tests -q`): the identifier list, the payload check, the rate limit, the session and its refusals, the options and the configuration file, the command line, a test over a real local socket and the serial end against a fake port. One test skips where its optional dependency is missing. `python -m mypy` type-checks the package and `ruff check .` the sources.
 
 ## 🏗️ Build & Release
 
@@ -228,7 +228,7 @@ URTC-GATEWAY/
 
 **Known limits today**
 
-* It has never been connected to a real CAN bus, an adapter or a board, and no installation uses it yet; it is tested in CI with fakes and a local socket.
+* It has been tried on a bench with a real board over USB-CAN; no installation uses it yet, and what changed since then is tested only with fakes.
 * The heating, laser and welding heads still need the hardware measures of the threat model: an interlock that no frame can close, a closed bus and a stop that cuts power.
 * It does not encrypt and does not stop a peer that holds the key and misbehaves.
 

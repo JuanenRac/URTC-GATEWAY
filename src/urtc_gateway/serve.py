@@ -44,6 +44,10 @@ def _slcan_frame(line: bytes) -> tuple[int, bytes] | None:
     return int(match.group(1), 16), bytes.fromhex(digits[:2 * count])
 
 
+class BusLost(OSError):
+    """The bus port stopped working (an adapter unplugged): the gateway ends, so that whatever runs it notices and starts it again."""
+
+
 class Bus(Protocol):
     def send(self, can_id: int, data: bytes) -> None: ...
     def recv(self, timeout: float) -> tuple[int, bytes] | None: ...
@@ -85,6 +89,7 @@ class SerialSlcanBus:
     """An SLCAN adapter on a serial port (needs the pyserial package). Standard frames only."""
 
     BITRATE_CODES = {10000: "S0", 20000: "S1", 50000: "S2", 100000: "S3", 125000: "S4", 250000: "S5", 500000: "S6", 800000: "S7", 1000000: "S8"}
+    _refusals = 0
 
     def __init__(self, port: str, bitrate: int = BUS_BITRATE, baudrate: int = 115200) -> None:
         try:
@@ -98,6 +103,7 @@ class SerialSlcanBus:
         else:
             self._port = serial.Serial(port, baudrate, timeout=0.05)
         self._buffer = b""
+        self._refusals = 0        # BEL answers of the adapter: orders it did not put on the bus
         self._lock = threading.Lock()
         self._port.write(b"C\r")        # an adapter that was closed already may answer this with an error: that is fine
         self._answer()
@@ -139,11 +145,23 @@ class SerialSlcanBus:
                 self._buffer = b""
             if time.monotonic() >= deadline:
                 return None
-            self._buffer += self._port.read(64)
+            chunk = self._port.read(64)
+            self._refusals += chunk.count(b"\a")
+            self._buffer += chunk.replace(b"\a", b"")
+
+    def take_refusals(self) -> int:
+        """How many frames the adapter refused since the last call."""
+        count, self._refusals = self._refusals, 0
+        return count
+
+    def check(self) -> None:
+        """Raise OSError when the port is gone (looked at while no peer is connected and nothing is read)."""
+        getattr(self._port, "in_waiting", 0)
 
     def discard_pending(self) -> None:
         """Forget what the adapter delivered while nobody was connected (the bus is not read between two peers), so that a new peer is not handed old frames as current ones."""
         self._buffer = b""
+        self._refusals = 0
         try:
             reset = getattr(self._port, "reset_input_buffer", None)
             if reset is not None:
@@ -236,8 +254,11 @@ def _switch_off(bus: Bus, log, keep_magnet: bool = False) -> None:
     log(f"outputs told to switch off ({failed} frames could not be sent)")
 
 
-def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: threading.Event, log=lambda text: None, waiting=lambda: False) -> None:
-    """Serve one peer until it closes, or the stop event is set. The bus reader runs beside the line reader. ``waiting()`` says whether another connection wants the place."""
+def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: threading.Event, log=lambda text: None, waiting=lambda: False,
+                     bus_lost: threading.Event | None = None) -> None:
+    """Serve one peer until it closes, or the stop event is set. The bus reader runs beside the line reader. ``waiting()`` says whether another connection wants the place.
+    ``bus_lost`` is set, and the peer told, when the bus port stops working."""
+    lost = bus_lost if bus_lost is not None else threading.Event()
     send_lock = threading.Lock()
     config = getattr(gateway, "config", None)
     send_limit = float(getattr(getattr(config, "server", None), "send_timeout_s", 0.0))
@@ -334,9 +355,21 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
             try:
                 frame = bus.recv(0.1)
             except OSError as error:       # the adapter was unplugged or its port failed
-                log(f"the bus failed: {error.__class__.__name__}; the connection ends")
-                done.set()
+                bus_failed(error)
                 return
+            take = getattr(bus, "take_refusals", None)
+            refused = take() if take is not None else 0
+            if refused:
+                stats = getattr(gateway, "stats", None)
+                if stats is not None:
+                    stats.refused["adapter_refused"] += refused
+                log(f"the adapter refused {refused} frame(s): they did not reach the bus")
+                if getattr(gateway, "authenticated", True):
+                    try:
+                        to_network({"type": "adapter_refused", "count": refused})
+                    except OSError:
+                        done.set()
+                        return
             if frame is not None:
                 try:
                     gateway.from_bus(*frame)
@@ -344,6 +377,15 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
                     log(f"peer lost while writing to it: {error.__class__.__name__}")
                     done.set()      # the connection cannot go on without its bus reader: the line reader gives up too
                     return
+
+    def bus_failed(error: OSError) -> None:
+        lost.set()
+        log(f"the bus failed: {error.__class__.__name__}; the connection ends and the gateway stops")
+        try:
+            write({"type": "bus_error"})
+        except OSError:
+            pass    # the peer is gone too: the log and the exit code still say it
+        done.set()
 
     reader = threading.Thread(target=bus_reader, daemon=True, name="urtc-gateway-bus")
     reader.start()
@@ -374,16 +416,26 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
                 message = json.loads(raw.decode("utf-8"))
             except (ValueError, RecursionError):   # a very deeply nested line raises the second one on some versions of Python
                 message = "not json"          # the gateway refuses anything that is not a JSON object, and counts it
+            # Until a peer has proved a key, one line that is not of this protocol ends the connection: the request of a web page starts with lines
+            # of text, and its body would otherwise reach the bus when there is no key.
+            foreign = not isinstance(message, dict) and (not sessions_on or not getattr(gateway, "authenticated", True))
             if isinstance(message, dict) and message.get("type") == "ping" and "id" not in message:
                 to_network({"type": "pong"})  # a sign of life of a peer that has nothing to send
                 continue
-            decision = gateway.from_network(message)
+            try:
+                decision = gateway.from_network(message)
+            except OSError as error:       # the only thing that writes here is the bus
+                bus_failed(error)
+                break
             # an order of all zeros is an "off": only one that asks for something leaves an output to look after
             if decision and message.get("id") in actuators and any(bytes.fromhex(message.get("data", ""))):
                 commanded = True
             if not decision:
                 log(f"refused {decision.code}: {decision.detail}")
                 to_network({"type": "refused", "code": decision.code})
+            if foreign:
+                log("peer disconnected: it sent a line that is not of this protocol")
+                break
     except OSError as error:
         log(f"peer lost: {error.__class__.__name__}")      # only this connection ends; the gateway goes on to the next peer
     finally:
@@ -396,11 +448,18 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
             emitter.join(timeout=1.0)
 
 
+def _listen_alone(server: socket.socket) -> None:
+    """On Windows ``SO_REUSEADDR`` lets a second program listen on the same port; ``SO_EXCLUSIVEADDRUSE`` is what keeps it for one. Elsewhere it only
+    lets a restart take the port again at once."""
+    exclusive = getattr(socket, "SO_EXCLUSIVEADDRUSE", None)
+    server.setsockopt(socket.SOL_SOCKET, exclusive if exclusive is not None else socket.SO_REUSEADDR, 1)
+
+
 def run(config: GatewayConfig, keys: dict[str, bytes] | None, bus: Bus, stop: threading.Event, log=print,
         ready: threading.Event | None = None, bound: list | None = None) -> None:
     """Listen and serve peers one after the other until ``stop`` is set."""
     server = socket.socket(socket.AF_INET6 if ":" in config.server.host else socket.AF_INET, socket.SOCK_STREAM)
-    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    _listen_alone(server)
     server.bind((config.server.host, config.server.port))
     server.listen(4)       # a few may wait for the place; who holds it without a key gives it up after auth_timeout_waiting_s
     server.settimeout(0.2)
@@ -416,10 +475,19 @@ def run(config: GatewayConfig, keys: dict[str, bytes] | None, bus: Bus, stop: th
     if guard.refused_kinds():
         log("still refused from before the restart, until a new start frame: " + ", ".join(guard.refused_kinds()) + " update")
     try:
+        bus_lost = threading.Event()
+        check = getattr(bus, "check", None)
         while not stop.is_set():
+            if bus_lost.is_set():
+                raise BusLost("the bus port stopped working")
             try:
                 conn, address = server.accept()
             except TimeoutError:
+                if check is not None:
+                    try:
+                        check()
+                    except OSError as error:
+                        raise BusLost(f"the bus port stopped working: {error.__class__.__name__}") from error
                 continue
             except OSError as error:
                 # A failed accept (no free descriptors, a connection reset before it was taken) must not end the service.
@@ -434,7 +502,7 @@ def run(config: GatewayConfig, keys: dict[str, bytes] | None, bus: Bus, stop: th
             gateway = Gateway(config, keys, bus.send, lambda m: None, time.monotonic, guard, limits)
             try:
                 with conn:
-                    serve_connection(conn, gateway, bus, stop, log, lambda: _connection_waiting(server))
+                    serve_connection(conn, gateway, bus, stop, log, lambda: _connection_waiting(server), bus_lost)
             except OSError as error:
                 dropped += 1
                 log(f"connection ended by {error.__class__.__name__}; {dropped} connections dropped")
