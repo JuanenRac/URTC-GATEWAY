@@ -19,13 +19,13 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.7-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-544-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-562-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Aviso de honestidad: lo que realmente funciona hoy:** este repositorio contiene una pasarela escrita como software: la lista de identificadores se hace a partir de la especificación del protocolo, la carga de cada trama se comprueba contra ella, la frecuencia está limitada y un interlocutor tiene que demostrar que posee una clave. Todo se prueba en CI con simulaciones y un socket local. Nunca se ha conectado a un bus CAN real, a un adaptador ni a una placa, y ninguna instalación la usa todavía. Los cabezales de calefacción, láser y soldadura siguen necesitando las medidas de hardware del modelo de amenazas: un enclavamiento que ninguna trama pueda cerrar, un bus cerrado y una parada que corte la alimentación.
+**Aviso de honestidad: lo que realmente funciona hoy:** este repositorio contiene una pasarela escrita como software: la lista de identificadores se hace a partir de la especificación del protocolo, la carga de cada trama se comprueba contra ella, la frecuencia está limitada y un interlocutor tiene que demostrar que posee una clave. Todo se prueba en CI con simulaciones y un socket local. Se ha probado en banco con una placa real por USB-CAN; ninguna instalación la usa todavía y lo que ha cambiado desde entonces solo está probado con simulaciones.
 
 ---
 
@@ -37,10 +37,10 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versión | `0.1.7` |
 | Madurez | Andamiaje |
-| Tests | 544 |
+| Tests | 562 |
 | Tecnología | Python / CAN / HMAC |
 | Destino | El PC de quien lo usa |
-| En hardware real | Solo simulado: probado con emuladores, dobles de prueba o simuladores; no consta ninguna ejecución en hardware real para esta versión |
+| En hardware real | Probado en banco con una placa real por USB-CAN; los cambios posteriores solo están probados con dobles de prueba o un simulador |
 
 **Ir a:** [Resumen](#-resumen) · [Arquitectura](#-arquitectura) · [Seguridad](#-seguridad-y-protección) · [Interfaces](#-interfaces) · [Configuración](#-configuración) · [Inicio rápido](#-inicio-rápido) · [Pruebas](#-pruebas) · [Estructura](#-estructura-del-repositorio) · [Relacionados](#-proyectos-relacionados)
 
@@ -51,10 +51,10 @@ GPL-3.0-or-later - see LICENSE
 
 | Parte | Estado | Lo que el repositorio puede demostrar |
 | --- | :---: | --- |
-| Software | 🟡 | Funciona en un PC y contra el simulador; nunca se ha usado con una placa real. |
+| Software | 🟡 | Funciona en un PC y contra el simulador; probado en banco con una placa real. |
 | Pruebas | 🟡 | La batería de pruebas pasa en la CI en cada subida. |
-| Hardware real | 🟠 | Aún no se ha ejecutado con una placa real: la prueba de banco sigue pendiente. |
-| Seguridad | 🟡 | Solo deja pasar los identificadores listados y limita su frecuencia; comprobado en un PC, nunca ante un bus real. |
+| Hardware real | 🟡 | Probado en banco con una placa real; no está en uso diario y los últimos cambios no se han repetido en ella. |
+| Seguridad | 🟡 | Solo deja pasar los identificadores listados y limita su frecuencia; comprobado en un PC; las reglas más recientes, nunca en un bus real. |
 | Interfaz y protocolos | 🟡 | Las rutas o los mensajes que ofrece están documentados y probados con un cliente; aún no los han usado todos los clientes |
 | Documentación | 🟡 | README en ocho idiomas y documentos de referencia; las traducciones no las ha revisado ningún hablante nativo. |
 
@@ -186,7 +186,7 @@ Qué versiones de los programas de URTC funcionan juntas, y qué versión del pr
 
 ## 🧪 Pruebas
 
-La suite tiene 544 pruebas (`python -m pytest tests -q`): la lista de identificadores, la comprobación de la carga, el límite de frecuencia, la sesión y sus rechazos, las opciones y el archivo de configuración, la línea de comandos, una prueba sobre un socket local real y el extremo serie contra un puerto simulado. Una prueba se omite si falta su dependencia opcional. `python -m mypy` revisa los tipos del paquete y `ruff check .` el código.
+La suite tiene 562 pruebas (`python -m pytest tests -q`): la lista de identificadores, la comprobación de la carga, el límite de frecuencia, la sesión y sus rechazos, las opciones y el archivo de configuración, la línea de comandos, una prueba sobre un socket local real y el extremo serie contra un puerto simulado. Una prueba se omite si falta su dependencia opcional. `python -m mypy` revisa los tipos del paquete y `ruff check .` el código.
 
 ## 🏗️ Compilación y publicación
 
@@ -228,7 +228,7 @@ URTC-GATEWAY/
 
 **Límites conocidos hoy**
 
-* Nunca se ha conectado a un bus CAN real, un adaptador o una placa, y ninguna instalación lo usa todavía; se prueba en CI con simulaciones y un socket local.
+* Se ha probado en banco con una placa real por USB-CAN; ninguna instalación la usa todavía y lo que ha cambiado desde entonces solo está probado con simulaciones.
 * Los cabezales de calefacción, láser y soldadura siguen necesitando las medidas de hardware del modelo de amenazas: un enclavamiento que ninguna trama pueda cerrar, un bus cerrado y una parada que corte la alimentación.
 * No cifra ni detiene a un interlocutor que tenga la clave y se porte mal.
 

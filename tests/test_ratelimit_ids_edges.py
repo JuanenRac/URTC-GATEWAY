@@ -156,7 +156,7 @@ def test_names_are_the_specification_name_the_rack_name_or_the_hex_for_an_unknow
 
 def test_the_table_has_one_row_per_identifier_and_is_the_one_in_the_documents():
     table = ids.table_markdown()
-    rows = [line for line in table.splitlines() if line.startswith("| 0x")]
+    rows = [line for line in table.split("## The stop")[0].splitlines() if line.startswith("| 0x")]
     assert len(rows) == len(set(ids.MESSAGES) | ids.rack_ids())
     assert [row.split("|")[1].strip() for row in rows] == sorted((row.split("|")[1].strip() for row in rows), key=lambda text: int(text, 16))
     published = ROOT / "docs" / "ALLOWED_IDS.md"

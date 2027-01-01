@@ -26,6 +26,16 @@ Every protection is **on by default** and every one can be switched off, in the 
 | Bus before the key | `server.forward_bus_before_auth` | `--no-forward-bus-before-auth` | `--forward-bus-before-auth` | with sessions, frames of the bus are shown to a peer only after it proved its key; `true` shows them from the start (off by default) |
 | Refused updates after a restart | `update_image.remember_refused`, `update_image.state_file` | `--no-remember-refused` | `--remember-refused`, `--update-state-file FILE` | a refused update stays refused after a restart of the gateway, until a new start frame |
 
+## The stop, the orders that switch off, and a bus that fails
+
+- **Stop of the stack.** The stop identifier `0x001` and the node-addressed status query (`0x460` and up, status only) are on the list, and what the other heads answer is forwarded to the peer. The way out of a stop (release, alive) counts as an actuator command; a stop does not. The section of [`ALLOWED_IDS.md`](ALLOWED_IDS.md) about the stop of the stack lists the identifiers.
+- **Reserve for switching off.** A peer that used up the rate limit can still switch off or stop: every "off" frame and every stop has a budget of its own per identifier (`rate.off_hz` 20 and `rate.off_burst` 10 by default, `off_hz` 0 = no reserve). A stop coming from the bus is never held back by the outbound rate.
+- **Adapter refusals.** A frame the adapter answered with an error did not reach the bus: it is counted as `adapter_refused`, logged and said to the peer with `{"type": "adapter_refused", "count": N}`.
+- **Bus lost.** When the bus port stops working (an unplugged adapter) the peer gets `{"type": "bus_error"}` and the program ends with exit status 3, so that whatever runs it can start it again.
+- **One program per port.** On Windows the port is taken exclusively: a second gateway cannot listen on it too.
+- **Lines of another protocol.** Until a peer has proved a key (or when there is no key), a line that is not a JSON object ends the connection, so that the body of a web request cannot reach the bus.
+- **No firmware update through the gateway.** Even with the dangerous identifiers unlocked, the rate limit drops the data of an update: use the flasher on the bus.
+
 ## The configuration file
 
 A JSON object with the sections above; `schema` is 1. An unknown section or option, a wrong type, a negative or non-finite number, a burst below 1 or a `rate.dangerous_hz` of 0 is an error that says what is wrong (`rate.global_hz` or `rate.per_id_hz` of 0 switches the rate limit off, and the warnings say so). A byte-order mark at the start of the file, as some Windows editors write it, is accepted, in this file and in the key file. Example:
@@ -78,4 +88,4 @@ A peer that signs its frames with the session key (`urtc_gateway.gateway.sign_me
 
 ## What it does not do
 
-It does not encrypt: the bus is not a secret. It does not stop a peer that holds the key and misbehaves; the list, the payload check and the rate limit are there for that, and the watchdogs of the tool heads. It does not replace the hardware measures of the CAN threat model (an interlock that no frame can close, a closed bus, a stop that cuts power). It has never been used on a real bus.
+It does not encrypt: the bus is not a secret. It does not stop a peer that holds the key and misbehaves; the list, the payload check and the rate limit are there for that, and the watchdogs of the tool heads. It does not replace the hardware measures of the CAN threat model (an interlock that no frame can close, a closed bus, a stop that cuts power). It has been tried on a bench with a real board over USB-CAN; the forwarding of the stop, the reserve for switching off and the handling of a lost adapter are tested only with fakes.

@@ -387,6 +387,8 @@ def test_a_line_that_is_not_json_is_refused_and_logged():
 
     class Gateway:
         to_network = None
+        authenticated = True      # a peer that proved its key goes on after a bad line
+        config = type("C", (), {"session": type("S", (), {"enabled": True})})
 
         def hello(self):
             return {"type": "hello"}

@@ -16,7 +16,7 @@ from urtc_gateway.config import config_from_dict
 
 def _send_and_read_refusals(port: int, frames: int) -> list[str]:
     """Connect, send the same frame ``frames`` times and one line that is not a message; the codes refused before that last one."""
-    line = json.dumps({"id": 0x130, "data": "0000"}).encode() + b"\n"
+    line = json.dumps({"id": 0x130, "data": "0064"}).encode() + b"\n"
     codes: list[str] = []
     with socket.create_connection(("127.0.0.1", port), timeout=5) as conn:
         reader = conn.makefile("rb")
@@ -31,7 +31,7 @@ def _send_and_read_refusals(port: int, frames: int) -> list[str]:
 
 def test_connecting_again_gives_no_new_burst():
     config = config_from_dict({"session": {"enabled": False}, "payload": {"enabled": False}, "whitelist": {"extra_allow": [0x130]},
-                               "rate": {"per_id_hz": 0.001, "per_id_burst": 2}, "server": {"port": 0}})
+                               "rate": {"per_id_hz": 0.001, "per_id_burst": 2}, "server": {"port": 0, "safe_off_on_peer_loss": False}})
     bus, stop, ready, bound = serve.LoopbackBus(), threading.Event(), threading.Event(), []
     thread = threading.Thread(target=serve.run, args=(config, None, bus, stop, lambda text: None, ready, bound), daemon=True)
     thread.start()

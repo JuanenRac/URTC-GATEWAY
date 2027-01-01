@@ -55,7 +55,7 @@ def test_the_sets_come_from_the_specification_and_do_not_overlap():
     inbound, dangerous, outbound = ids.inbound_ids(), ids.dangerous_ids(), ids.outbound_ids()
     assert inbound.isdisjoint(dangerous)
     assert inbound | dangerous == {i for i, m in proto.MESSAGES.items() if m["direction"] in ("host_to_board", "both")}
-    assert outbound == {i for i, m in proto.MESSAGES.items() if m["direction"] in ("board_to_host", "both")} | {proto.RACK_ID_REPLY}
+    assert outbound == {i for i, m in proto.MESSAGES.items() if m["direction"] in ("board_to_host", "both")} | {proto.RACK_ID_REPLY, ids.ESTOP_ID} | ids.MN_FROM_NODE_IDS
     assert SOLDER in inbound and proto.CAN_ID_ACTIVE_TOOL_RESP in outbound and proto.CAN_ID_ACTIVE_TOOL_RESP not in inbound
 
 
@@ -455,4 +455,4 @@ def test_the_table_file_is_current():
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
     assert (root / "docs" / "ALLOWED_IDS.md").read_bytes().decode("utf-8").replace("\r\n", "\n") == ids.table_markdown()
-    assert Policy(GatewayConfig()).inbound == ids.inbound_ids()
+    assert Policy(GatewayConfig()).inbound == ids.inbound_ids() | ids.stack_inbound_ids()
