@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **A state message and a proof of the key without a frame:** `{"type":"status"}` and `{"type":"auth"}`, with an example client (`examples/client.py`) and a systemd service file.
+- **The log says where the gateway listens;** of a peer without a proven key only the first refusals are written, and a write to the serial port has a limit.
+
 - - The shared code and texts copied from URTC-COMMON are up to date with its latest changes.
 
 ### Fixed
@@ -18,7 +23,7 @@ All notable changes to this project are documented here.
 ### Changed
 
 - **The warning for unlocked dangerous identifiers** says that a firmware update cannot be completed through the gateway.
-- **Level of evidence: tried on a bench.** 562 tests.
+- **Level of evidence: tried on a bench.** 569 tests.
 
 ## [0.1.7] - Outputs off and dead connections released when the peer is lost
 

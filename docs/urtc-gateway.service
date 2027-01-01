@@ -1,0 +1,23 @@
+# Service file for systemd. Copy to /etc/systemd/system/, adjust the paths and the serial port, then:
+#   sudo useradd --system --no-create-home --groups dialout urtc-gateway
+#   sudo systemctl enable --now urtc-gateway
+# The key file must be readable by that user only.
+[Unit]
+Description=URTC gateway
+After=network.target
+
+[Service]
+User=urtc-gateway
+SupplementaryGroups=dialout
+StateDirectory=urtc-gateway
+Environment=HOME=/var/lib/urtc-gateway
+ExecStart=/usr/local/bin/urtc-gateway run --key-file /etc/urtc-gateway/keys.txt --bus /dev/ttyACM0
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

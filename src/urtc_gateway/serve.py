@@ -29,6 +29,8 @@ from .urtc_protocol import BITRATE as BUS_BITRATE
 MAX_LINE = 4096
 MAX_SERIAL_LINE = 128    # the longest line of a frame is about 25 characters; more without a line end is noise
 SLCAN_ANSWER_S = 0.3     # how long an adapter is given to answer a setup command
+SERIAL_WRITE_TIMEOUT_S = 1.0   # a port that takes nothing for this long has failed: the write raises and the bus is said to be lost
+MAX_UNPROVED_LOGGED = 5        # refusals of a peer that has not proved its key that are written to the log; the rest are only counted
 # "tIIIL" + the data, and after it only the four digits of the time stamp that some adapters add
 _SLCAN_FRAME = re.compile(r"t([0-7][0-9A-Fa-f]{2})([0-8])((?:[0-9A-Fa-f]{2}){0,10})")
 
@@ -99,9 +101,9 @@ class SerialSlcanBus:
         if bitrate not in self.BITRATE_CODES:
             raise ValueError(f"bit rate {bitrate} is not one an SLCAN adapter takes")
         if "://" in port:  # a pyserial URL such as socket://127.0.0.1:7777: the virtual board of URTC-COMMON, or a serial server
-            self._port = serial.serial_for_url(port, baudrate=baudrate, timeout=0.05)
+            self._port = serial.serial_for_url(port, baudrate=baudrate, timeout=0.05, write_timeout=SERIAL_WRITE_TIMEOUT_S)
         else:
-            self._port = serial.Serial(port, baudrate, timeout=0.05)
+            self._port = serial.Serial(port, baudrate, timeout=0.05, write_timeout=SERIAL_WRITE_TIMEOUT_S)
         self._buffer = b""
         self._refusals = 0        # BEL answers of the adapter: orders it did not put on the bus
         self._lock = threading.Lock()
@@ -274,6 +276,7 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
     keep_magnet = bool(getattr(server_options, "keep_magnet_on_peer_loss", True))
     actuators: frozenset[int] = getattr(getattr(gateway, "policy", None), "actuators", frozenset())
     commanded = False               # this peer sent something that moves, heats or switches an output
+    unproved_refusals = 0
     conn.settimeout(POLL_S)         # a write is attempted in short steps, so that a peer that stops reading is noticed after ``send_limit``
     idle_limit = float(getattr(getattr(config, "server", None), "idle_timeout_s", 0.0))
     started = time.monotonic()
@@ -416,6 +419,20 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
                 message = json.loads(raw.decode("utf-8"))
             except (ValueError, RecursionError):   # a very deeply nested line raises the second one on some versions of Python
                 message = "not json"          # the gateway refuses anything that is not a JSON object, and counts it
+            if isinstance(message, dict) and message.get("type") == "auth":
+                decision = gateway.authenticate(message)
+                if decision:
+                    to_network({"type": "authenticated"})
+                else:
+                    log(f"refused {decision.code}: {decision.detail}")
+                    to_network({"type": "refused", "code": decision.code})
+                continue
+            if isinstance(message, dict) and message.get("type") == "status" and "id" not in message:
+                if sessions_on and not getattr(gateway, "authenticated", True):
+                    to_network({"type": "refused", "code": "auth_missing"})     # nothing of the bus is said to a peer that has not proved its key
+                else:
+                    to_network({"type": "status", "bus": "lost" if lost.is_set() else "open", **gateway.summary()})
+                continue
             # Until a peer has proved a key, one line that is not of this protocol ends the connection: the request of a web page starts with lines
             # of text, and its body would otherwise reach the bus when there is no key.
             foreign = not isinstance(message, dict) and (not sessions_on or not getattr(gateway, "authenticated", True))
@@ -431,7 +448,12 @@ def serve_connection(conn: socket.socket, gateway: Gateway, bus: Bus, stop: thre
             if decision and message.get("id") in actuators and any(bytes.fromhex(message.get("data", ""))):
                 commanded = True
             if not decision:
-                log(f"refused {decision.code}: {decision.detail}")
+                if sessions_on and not getattr(gateway, "authenticated", True):
+                    unproved_refusals += 1
+                if unproved_refusals <= MAX_UNPROVED_LOGGED or getattr(gateway, "authenticated", True):
+                    log(f"refused {decision.code}: {decision.detail}")
+                elif unproved_refusals == MAX_UNPROVED_LOGGED + 1:
+                    log("further refusals of this peer, which has not proved its key, are counted and not written")
                 to_network({"type": "refused", "code": decision.code})
             if foreign:
                 log("peer disconnected: it sent a line that is not of this protocol")
@@ -463,6 +485,7 @@ def run(config: GatewayConfig, keys: dict[str, bytes] | None, bus: Bus, stop: th
     server.bind((config.server.host, config.server.port))
     server.listen(4)       # a few may wait for the place; who holds it without a key gives it up after auth_timeout_waiting_s
     server.settimeout(0.2)
+    log(f"listening on {config.server.host} port {server.getsockname()[1]}")
     if bound is not None:
         bound.append(server.getsockname()[1])
     if ready is not None:

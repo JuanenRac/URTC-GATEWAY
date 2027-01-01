@@ -47,7 +47,7 @@ READBACK_PAGE_BYTES = 0x800  # Bytes per read-back page (bytes)
 READBACK_ACK_TIMEOUT_MS = 0xBB8  # The bootloader gives up on a read-back page not acknowledged in this time (ms)
 HOTEND_FAN_STALL_MS = 0xBB8  # Hotend fan at duty above 0 with 0 RPM for this long is a critical error (ms)
 HEATER_SETPOINT_MAX_C = 0x1BD  # Highest heater setpoint the firmware accepts (soldering iron and hot air) (C)
-NOZZLE_SETPOINT_MAX_C = 0x12C  # Highest nozzle setpoint: above it the firmware sets the setpoint to 0 and latches the thermal critical error (C)
+NOZZLE_SETPOINT_MAX_C = 0x136  # Highest nozzle setpoint: above it the firmware sets the setpoint to 0 and latches the thermal critical error (C)
 AOI_STROBE_MAX_MS = 0x1F4  # Highest strobe period the hosts offer (ms)
 WELD_PULSE_MAX_MS = 0x7D0  # Longest weld pulse; the firmware clamps to it (ms)
 PASTE_PULSE_MAX_MS = 0xFF  # Longest paste-jetting pulse that fits the byte (ms)
@@ -762,8 +762,8 @@ LAYOUTS = {
     'aoi_telemetry': {'id': 341, 'role': 'response', 'dlc': {'exact': 1}, 'fields': [{'name': 'endstop', 'type': 'u8', 'offset': 0, 'width': 1, 'range': [0, 1]}]},
     'laser_cmd': {'id': 352, 'role': 'request', 'dlc': {'exact': 2}, 'fields': [{'name': 'power', 'type': 'u8', 'offset': 0, 'width': 1}, {'name': 'interlock', 'type': 'u8', 'offset': 1, 'width': 1, 'range': [0, 1]}]},
     'laser_telemetry': {'id': 357, 'role': 'response', 'dlc': {'exact': 1}, 'fields': [{'name': 'endstop', 'type': 'u8', 'offset': 0, 'width': 1, 'range': [0, 1]}]},
-    'printer_thermal_motion_request': {'id': 368, 'role': 'request', 'dlc': {'exact': 6}, 'fields': [{'name': 'nozzle_setpoint_c', 'type': 'u16', 'offset': 0, 'width': 2, 'range': [0, 300]}, {'name': 'extruder_direction', 'type': 'u8', 'offset': 2, 'width': 1, 'allowed': [1, 0]}, {'name': 'extruder_steps', 'type': 'u24', 'offset': 3, 'width': 3}]},
-    'printer_thermal_motion_request_heater_only': {'id': 368, 'role': 'request', 'dlc': {'exact': 2}, 'fields': [{'name': 'nozzle_setpoint_c', 'type': 'u16', 'offset': 0, 'width': 2, 'range': [0, 300]}]},
+    'printer_thermal_motion_request': {'id': 368, 'role': 'request', 'dlc': {'exact': 6}, 'fields': [{'name': 'nozzle_setpoint_c', 'type': 'u16', 'offset': 0, 'width': 2, 'range': [0, 310]}, {'name': 'extruder_direction', 'type': 'u8', 'offset': 2, 'width': 1, 'allowed': [1, 0]}, {'name': 'extruder_steps', 'type': 'u24', 'offset': 3, 'width': 3}]},
+    'printer_thermal_motion_request_heater_only': {'id': 368, 'role': 'request', 'dlc': {'exact': 2}, 'fields': [{'name': 'nozzle_setpoint_c', 'type': 'u16', 'offset': 0, 'width': 2, 'range': [0, 310]}]},
     'printer_layerfan_cmd': {'id': 371, 'role': 'request', 'dlc': {'exact': 1}, 'fields': [{'name': 'power', 'type': 'u8', 'offset': 0, 'width': 1}]},
     'printer_hotend_telemetry': {'id': 373, 'role': 'response', 'dlc': {'exact': 2}, 'fields': [{'name': 'temperature_c', 'type': 'u16', 'offset': 0, 'width': 2}]},
     'printer_layerfan_rpm': {'id': 375, 'role': 'response', 'dlc': {'exact': 2}, 'fields': [{'name': 'rpm', 'type': 'u16', 'offset': 0, 'width': 2}]},

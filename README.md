@@ -19,7 +19,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.7-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-562-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-569-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.7` |
 | Maturity | Scaffolding |
-| Tests | 562 |
+| Tests | 569 |
 | Stack | Python / CAN / HMAC |
 | Target | The PC of the person using it |
 | On real hardware | Tried on a bench with a real board over USB-CAN; the changes made since then are tested only with fakes or a simulator |
@@ -155,6 +155,8 @@ Every protection is on by default and every one can be switched off, in a JSON c
 | Queue towards the peer | `server.send_queue` | - | frames of the bus wait in a queue of this size for a writer of their own, so a peer that reads slowly costs the oldest frames and not the bus reader (0 writes each frame at once, the default); every dropped frame is counted as `out_slow_peer`; only in the file |
 | Bus before the key | `server.forward_bus_before_auth` | - | with sessions, frames of the bus are shown to a peer only after it proved its key; `true` shows them from the start (off by default) |
 
+A peer can ask for the state (`{"type":"status"}`) and prove its key without sending a frame; [`examples/client.py`](examples/client.py) shows how, and [`docs/urtc-gateway.service`](docs/urtc-gateway.service) runs the gateway as a service.
+
 ```json
 {
   "schema": 1,
@@ -175,7 +177,7 @@ python -m pytest tests -q                                          # the tests
 python -m urtc_gateway.cli policy                                  # the effective options and a warning for each protection that is off
 python -m urtc_gateway.cli keygen keys.txt controller              # a new key file (owner-only, never overwritten)
 python -m urtc_gateway.cli run --key-file keys.txt --bus loopback  # listen on 127.0.0.1:8765 with nothing on the bus
-python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777# the virtual board of URTC-COMMON (or any pyserial URL) in place of an adapter
+python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777  # the virtual board of URTC-COMMON (or any pyserial URL) in place of an adapter
 ```
 
 <!-- urtc-section:compatibility -->
@@ -186,7 +188,7 @@ Which versions of the URTC programs work together, and which protocol version ea
 
 ## 🧪 Testing
 
-The suite has 562 tests (`python -m pytest tests -q`): the identifier list, the payload check, the rate limit, the session and its refusals, the options and the configuration file, the command line, a test over a real local socket and the serial end against a fake port. One test skips where its optional dependency is missing. `python -m mypy` type-checks the package and `ruff check .` the sources.
+The suite has 569 tests (`python -m pytest tests -q`): the identifier list, the payload check, the rate limit, the session and its refusals, the options and the configuration file, the command line, a test over a real local socket and the serial end against a fake port. One test skips where its optional dependency is missing. `python -m mypy` type-checks the package and `ruff check .` the sources.
 
 ## 🏗️ Build & Release
 

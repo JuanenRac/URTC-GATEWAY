@@ -28,6 +28,7 @@ from pathlib import Path
 LABEL = b"urtc-gw/1"
 MAC_BYTES = 16
 KEY_BYTES = 32
+AUTH_ID = -1      # the "identifier" signed by a message that proves the key and carries no frame: no frame can have it
 _NAME = re.compile(r"[A-Za-z0-9._-]{1,32}")
 
 

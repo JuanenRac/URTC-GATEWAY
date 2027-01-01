@@ -19,7 +19,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.7-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-562-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-569-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.7` |
 | Maturité | Ébauche |
-| Tests | 562 |
+| Tests | 569 |
 | Technologie | Python / CAN / HMAC |
 | Cible | Le PC de la personne qui l'utilise |
 | Sur matériel réel | Essayé au banc avec une vraie carte en USB-CAN ; les changements faits depuis ne sont testés qu'avec des doubles ou un simulateur |
@@ -155,6 +155,8 @@ Chaque protection est activée par défaut et chacune peut être désactivée, d
 | File vers le pair | `server.send_queue` | - | les trames du bus attendent dans une file de cette taille un écrivain à elles, si bien qu'un pair qui lit lentement coûte les plus anciennes trames et non le lecteur du bus (0 écrit chaque trame tout de suite, valeur par défaut) ; chaque trame abandonnée est comptée comme `out_slow_peer` ; seulement dans le fichier |
 | Bus avant la clé | `server.forward_bus_before_auth` | - | avec les sessions, les trames du bus ne sont montrées à un pair qu'après la preuve de sa clé ; `true` les montre dès le début (désactivé par défaut) |
 
+Un pair peut demander l’état (`{"type":"status"}`) et prouver sa clé sans envoyer de trame ; [`examples/client.py`](examples/client.py) montre comment, et [`docs/urtc-gateway.service`](docs/urtc-gateway.service) exécute la passerelle comme service.
+
 ```json
 {
   "schema": 1,
@@ -175,7 +177,7 @@ python -m pytest tests -q                                          # les tests
 python -m urtc_gateway.cli policy                                  # les options effectives et un avertissement pour chaque protection désactivée
 python -m urtc_gateway.cli keygen keys.txt controller              # un nouveau fichier de clés (réservé au propriétaire, jamais écrasé)
 python -m urtc_gateway.cli run --key-file keys.txt --bus loopback  # écouter sur 127.0.0.1:8765 sans rien sur le bus
-python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777# la carte virtuelle d'URTC-COMMON (ou n'importe quelle URL pyserial) à la place d'un adaptateur
+python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777  # la carte virtuelle d'URTC-COMMON (ou n'importe quelle URL pyserial) à la place d'un adaptateur
 ```
 
 <!-- urtc-section:compatibility -->
@@ -186,7 +188,7 @@ Les versions des programmes URTC qui fonctionnent ensemble, et la version du pro
 
 ## 🧪 Tests
 
-La suite compte 562 tests (`python -m pytest tests -q`) : la liste d'identifiants, le contrôle de la charge, la limite de cadence, la session et ses refus, les options et le fichier de configuration, la ligne de commande, un test sur un vrai socket local et l'extrémité série face à un port simulé. Un test est ignoré quand sa dépendance optionnelle manque. `python -m mypy` vérifie les types du paquet et `ruff check .` le code.
+La suite compte 569 tests (`python -m pytest tests -q`) : la liste d'identifiants, le contrôle de la charge, la limite de cadence, la session et ses refus, les options et le fichier de configuration, la ligne de commande, un test sur un vrai socket local et l'extrémité série face à un port simulé. Un test est ignoré quand sa dépendance optionnelle manque. `python -m mypy` vérifie les types du paquet et `ruff check .` le code.
 
 ## 🏗️ Compilation et publication
 

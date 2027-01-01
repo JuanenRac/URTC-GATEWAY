@@ -20,7 +20,7 @@
     },
     "urtc_protocol.py": {
       "from": "src/urtc_common/protocol.py",
-      "sha256": "e9648cfdaef50606b8da6a5d902f43bd2384e675da7b148a81b669018cbb564d"
+      "sha256": "9ac2742b33edaa1d3e5cdcd4182b4778f29c1cd5e407966546acf162cf3fe92b"
     }
   }
 }
