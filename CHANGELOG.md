@@ -8,6 +8,7 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **The nozzle heater is switched off when the peer is lost:** the "off" of the printer head was sent with 5 bytes, a length the board ignores; it is now the 6 bytes that set the heater to 0 and stop the extruder.
 - **The stop of the stack passes:** the stop identifier, the status query addressed to a node and what the other heads answer are on the list, and a stop from the bus is not held back by the outbound rate.
 - **Switching off is not blocked by the rate limit:** "off" frames and stops have a reserve of their own (`rate.off_hz`, `rate.off_burst`).
 - **A lost adapter is said:** the peer gets `bus_error` and the program ends with exit status 3; frames the adapter refuses are counted and said.

@@ -95,7 +95,7 @@ class Limits:
         self.inbound = RateLimiter(r.global_hz, r.global_burst, r.per_id_hz, r.per_id_burst, overrides) if r.enabled and r.global_hz > 0 and r.per_id_hz > 0 else None
         self.outbound = TokenBucket(config.outbound.rate_hz, max(1.0, config.outbound.rate_hz / 10)) if config.outbound.enabled and config.outbound.rate_hz > 0 else None
         # a budget of their own for the orders that switch off or stop, one per identifier, so that a peer that used up the rest can still stop
-        self.off_frames = frozenset(ids.safe_off_frames()) | {(0x170, bytes(2))}      # the printer off in the length its layout takes
+        self.off_frames = frozenset(ids.safe_off_frames()) | {(0x170, bytes(2))}      # the heater-only off a peer may send counts as an off too
         self.reserve_rate = (r.off_hz, r.off_burst)
         self.reserve: dict[int, TokenBucket] = {}
 

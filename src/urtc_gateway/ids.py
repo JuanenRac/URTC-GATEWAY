@@ -96,7 +96,7 @@ def safe_off_frames(keep_magnet: bool = False) -> list[tuple[int, bytes]]:
     UV and layer fan to 0, the electromagnet released, 0 steps to the steppers and the crimper. The hotend fan is left alone, as the nozzle may still be hot.
     With ``keep_magnet`` the electromagnet gets no frame at all, so that a part it holds is not dropped."""
     frames = [
-        (proto.CAN_ID_PRINTER_THERMAL_MOTION, bytes(5)),
+        (proto.CAN_ID_PRINTER_THERMAL_MOTION, bytes(6)),      # 6 = heater 0 and extruder stopped; the board ignores 3 to 5
         (proto.CAN_ID_SOLDER_SETPOINT, bytes(2)),
         (proto.CAN_ID_HOTAIR_CMD, bytes(3)),
         (proto.CAN_ID_LASER_CMD, bytes(2)),
