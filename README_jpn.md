@@ -19,7 +19,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.7-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-562-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-569-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | バージョン | `0.1.7` |
 | 成熟度 | 足場段階 |
-| テスト | 562 |
+| テスト | 569 |
 | 技術 | Python / CAN / HMAC |
 | 対象 | 利用者の PC |
 | 実機での確認 | USB-CAN で実際のボードを使ったベンチ試験を実施済み。それ以降の変更は模擬部品またはシミュレーターでのみ試験しています |
@@ -155,6 +155,8 @@ URTC リポジトリの脅威モデルは、設置環境でバスを閉じてお
 | ピア向けのキュー | `server.send_queue` | - | バスのフレームはこのサイズのキューで専用の書き込み役を待つので、読むのが遅いピアのために犠牲になるのはバスの読み取りではなく最も古いフレームです（0 は各フレームをすぐ書き込み、これが既定）。捨てたフレームはすべて `out_slow_peer` として数えます。ファイルでのみ指定 |
 | 鍵の前のバス | `server.forward_bus_before_auth` | - | セッションを使う場合、バスのフレームはピアが鍵を証明した後でのみ見せます。`true` にすると最初から見せます（既定はオフ） |
 
+接続相手は状態を問い合わせ（`{"type":"status"}`）、フレームを送らずに鍵を証明できます。方法は [`examples/client.py`](examples/client.py) を参照してください。[`docs/urtc-gateway.service`](docs/urtc-gateway.service) でゲートウェイをサービスとして実行できます。
+
 ```json
 {
   "schema": 1,
@@ -175,7 +177,7 @@ python -m pytest tests -q                                          # テスト
 python -m urtc_gateway.cli policy                                  # 有効なオプションと、オフの保護ごとの警告
 python -m urtc_gateway.cli keygen keys.txt controller              # 新しい鍵ファイル（所有者のみ、上書きしない）
 python -m urtc_gateway.cli run --key-file keys.txt --bus loopback  # バスに何もつながずに 127.0.0.1:8765 で待ち受ける
-python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777# アダプターの代わりに URTC-COMMON の仮想ボード（または任意の pyserial URL）を使う
+python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777  # アダプターの代わりに URTC-COMMON の仮想ボード（または任意の pyserial URL）を使う
 ```
 
 <!-- urtc-section:compatibility -->
@@ -186,7 +188,7 @@ python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777
 
 ## 🧪 テスト
 
-テストスイートは 562 件です（`python -m pytest tests -q`）。識別子リスト、ペイロード検査、レート制限、セッションとその拒否、オプションと設定ファイル、コマンドライン、実際のローカルソケットでのテスト、模擬ポートに対するシリアル側を検査します。任意の依存関係がない場合、1 件のテストはスキップされます。`python -m mypy` がパッケージの型を、`ruff check .` がソースを検査します。
+テストスイートは 569 件です（`python -m pytest tests -q`）。識別子リスト、ペイロード検査、レート制限、セッションとその拒否、オプションと設定ファイル、コマンドライン、実際のローカルソケットでのテスト、模擬ポートに対するシリアル側を検査します。任意の依存関係がない場合、1 件のテストはスキップされます。`python -m mypy` がパッケージの型を、`ruff check .` がソースを検査します。
 
 ## 🏗️ ビルドとリリース
 
@@ -205,6 +207,7 @@ python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777
 URTC-GATEWAY/
 ├── src/urtc_gateway/                                ゲートウェイ：識別子リスト、ポリシー、レート制限、セッションキー、オプション、TCP とシリアルの端、コマンドライン
 ├── docs/                                            オプション (POLICY.md) と生成された識別子の表
+├── examples/                                        鍵を証明して状態を問い合わせる小さなクライアント
 ├── tests/                                           各保護のユニットテストと実際のローカルソケットでのテスト
 ├── tools/                                           make_id_table.py と共有の CI・画像ツール
 ├── images/                                          バナー、アイコン、画像、スクリーンショット

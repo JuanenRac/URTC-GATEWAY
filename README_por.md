@@ -19,7 +19,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.7-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-562-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-569-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versão | `0.1.7` |
 | Maturidade | Estrutura inicial |
-| Testes | 562 |
+| Testes | 569 |
 | Tecnologia | Python / CAN / HMAC |
 | Destino | O PC de quem o usa |
 | Em hardware real | Testado em bancada com uma placa real por USB-CAN; as alterações feitas depois só foram testadas com dublês ou um simulador |
@@ -155,6 +155,8 @@ Cada proteção está ativada por omissão e qualquer uma pode ser desativada, n
 | Fila para o par | `server.send_queue` | - | as tramas do barramento esperam numa fila deste tamanho por um escritor próprio, pelo que um par que lê devagar custa as tramas mais antigas e não o leitor do barramento (0 escreve cada trama de imediato, o valor por omissão); cada trama descartada é contada como `out_slow_peer`; só no ficheiro |
 | Barramento antes da chave | `server.forward_bus_before_auth` | - | com sessões, as tramas do barramento só são mostradas a um par depois de ele provar a sua chave; `true` mostra-as desde o início (desativado por omissão) |
 
+Um par pode pedir o estado (`{"type":"status"}`) e provar a sua chave sem enviar uma trama; [`examples/client.py`](examples/client.py) mostra como, e [`docs/urtc-gateway.service`](docs/urtc-gateway.service) executa a passagem como serviço.
+
 ```json
 {
   "schema": 1,
@@ -175,7 +177,7 @@ python -m pytest tests -q                                          # os testes
 python -m urtc_gateway.cli policy                                  # as opções efetivas e um aviso por cada proteção desativada
 python -m urtc_gateway.cli keygen keys.txt controller              # um novo ficheiro de chaves (só para o proprietário, nunca é substituído)
 python -m urtc_gateway.cli run --key-file keys.txt --bus loopback  # escutar em 127.0.0.1:8765 sem nada no barramento
-python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777# a placa virtual do URTC-COMMON (ou qualquer URL do pyserial) em vez de um adaptador
+python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777  # a placa virtual do URTC-COMMON (ou qualquer URL do pyserial) em vez de um adaptador
 ```
 
 <!-- urtc-section:compatibility -->
@@ -186,7 +188,7 @@ As versões dos programas URTC que funcionam em conjunto, e a versão do protoco
 
 ## 🧪 Testes
 
-O conjunto tem 562 testes (`python -m pytest tests -q`): a lista de identificadores, a verificação da carga, o limite de frequência, a sessão e as suas recusas, as opções e o ficheiro de configuração, a linha de comandos, um teste sobre um socket local real e o extremo série contra uma porta simulada. Um teste é ignorado quando falta a sua dependência opcional. `python -m mypy` verifica os tipos do pacote e `ruff check .` o código.
+O conjunto tem 569 testes (`python -m pytest tests -q`): a lista de identificadores, a verificação da carga, o limite de frequência, a sessão e as suas recusas, as opções e o ficheiro de configuração, a linha de comandos, um teste sobre um socket local real e o extremo série contra uma porta simulada. Um teste é ignorado quando falta a sua dependência opcional. `python -m mypy` verifica os tipos do pacote e `ruff check .` o código.
 
 ## 🏗️ Compilação e publicação
 
@@ -205,6 +207,7 @@ O conjunto tem 562 testes (`python -m pytest tests -q`): a lista de identificado
 URTC-GATEWAY/
 ├── src/urtc_gateway/                                a gateway: lista de identificadores, política, limite de taxa, chaves de sessão, opções, extremos TCP e série e linha de comandos
 ├── docs/                                            as opções (POLICY.md) e a tabela gerada de identificadores
+├── examples/                                        um cliente pequeno que prova uma chave e pede o estado
 ├── tests/                                           testes unitários de cada proteção e um teste sobre um socket local real
 ├── tools/                                           make_id_table.py e as ferramentas partilhadas de CI e imagens
 ├── images/                                          faixa, ícone, imagens e capturas do README

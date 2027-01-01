@@ -103,6 +103,35 @@
       ]
     },
     {
+      "name": "examples/",
+      "accent": "a",
+      "tree": {
+        "en": "a small client that proves a key and asks for the state",
+        "es": "un cliente pequeño que demuestra una clave y pide el estado",
+        "de": "ein kleiner Client, der einen Schlüssel nachweist und den Zustand abfragt",
+        "fr": "un petit client qui prouve une clé et demande l’état",
+        "it": "un piccolo client che dimostra una chiave e chiede lo stato",
+        "zh": "证明密钥并查询状态的小型客户端",
+        "ja": "鍵を証明して状態を問い合わせる小さなクライアント",
+        "pt": "um cliente pequeno que prova uma chave e pede o estado"
+      },
+      "rows": [
+        {
+          "name": "client.py",
+          "desc": {
+            "en": "example client",
+            "es": "cliente de ejemplo",
+            "de": "Beispiel-Client",
+            "fr": "client d’exemple",
+            "it": "client di esempio",
+            "zh": "示例客户端",
+            "ja": "サンプルクライアント",
+            "pt": "cliente de exemplo"
+          }
+        }
+      ]
+    },
+    {
       "name": "tests/ tools/ images/ .github/",
       "kind": "group",
       "span": 3,

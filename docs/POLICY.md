@@ -75,6 +75,15 @@ A serial adapter that answers an error to the bit rate or to the order to open t
 
 `urtc-gateway keygen FILE PEER [PEER ...]` writes a key file with a new random key for each peer (readable by its owner only, never over an existing file) and does not show the keys. Give each peer only its own line.
 
+## What a peer can ask, and the example client
+
+- `{"type": "auth", "peer": ..., "counter": ..., "mac": ...}` proves the key without sending a frame (for a peer that only listens). The MAC is the one of a frame, with `-01` as the identifier and no data, and the counter is shared with the frames. The answer is `{"type": "authenticated"}`.
+- `{"type": "status"}` is answered with `{"type": "status", "bus": "open", "to_bus": N, "to_network": N, "refused": {...}, "bus_warnings": [...], "declared_bus_rates": [...]}`, only to a peer that proved its key.
+- The log says the address and port at start. Of a peer that has not proved its key, only the first refusals are written; the rest are counted.
+- A write to the serial port has a limit of one second; a port that takes nothing ends the gateway as a lost adapter.
+- [`examples/client.py`](../examples/client.py) proves a key, sends the query of the active tool and prints the state: `python examples/client.py keys.txt controller`.
+- [`urtc-gateway.service`](urtc-gateway.service) runs the gateway under systemd with a user of its own.
+
 ## Trying it without a board
 
 The gateway can be run against the virtual board of URTC-COMMON, which answers like the application of a tool head, with no adapter and no board:

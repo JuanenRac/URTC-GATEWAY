@@ -65,6 +65,23 @@ class Gateway:
         self.audit.append(f"refused {decision.code}{' ' + who if who else ''}: {decision.detail}")
         return decision
 
+    def authenticate(self, message: Any) -> Decision:
+        """{"type": "auth", "peer", "counter", "mac"}: a peer proves its key without sending a frame, for one that only listens. The counter is the one of the frames."""
+        if not self.config.session.enabled:
+            return Decision(True, "ok")
+        peer, counter, tag = message.get("peer"), message.get("counter"), message.get("mac")
+        if not isinstance(peer, str) or not isinstance(tag, str):
+            return self._refuse(Decision(False, "auth_missing", "the message carries no peer name or MAC"))
+        try:
+            tag_bytes = bytes.fromhex(tag)
+        except ValueError:
+            return self._refuse(Decision(False, "bad_mac", "the MAC is not hexadecimal"), peer)
+        problem = self.session.verify(peer, counter, sessions.AUTH_ID, b"", tag_bytes)
+        if problem:
+            return self._refuse(Decision(False, problem, problem.replace("_", " ")), peer)
+        self.authenticated = True
+        return Decision(True, "ok")
+
     def from_network(self, message: Any) -> Decision:
         """Handle one message from the peer: {"id", "data", and, with sessions, "peer", "counter", "mac"}. Returns what was decided."""
         if not isinstance(message, dict):
@@ -133,6 +150,11 @@ class Gateway:
 
     def summary(self) -> dict[str, Any]:
         return {"to_bus": self.stats.forwarded_to_bus, "to_network": self.stats.forwarded_to_network, "refused": dict(self.stats.refused), "bus_warnings": self.bus_warnings(consume=False), "declared_bus_rates": self.declared_rates()}
+
+
+def sign_auth(key: bytes, nonce: bytes, peer: str, counter: int) -> dict[str, Any]:
+    """The message that proves a key without sending a frame."""
+    return {"type": "auth", "peer": peer, "counter": counter, "mac": sessions.mac(key, nonce, counter, sessions.AUTH_ID, b"").hex()}
 
 
 def sign_message(key: bytes, nonce: bytes, peer: str, counter: int, can_id: int, data: bytes) -> dict[str, Any]:

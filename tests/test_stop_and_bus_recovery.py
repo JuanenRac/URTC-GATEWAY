@@ -57,7 +57,7 @@ def test_a_stop_and_an_off_order_cross_with_the_budget_used_up():
     policy = _policy(rate={"global_hz": 0.001, "global_burst": 1, "per_id_hz": 0.001, "per_id_burst": 1})
     assert policy.check_inbound(0x130, b"\x00\x64", 0.0).code == "ok"
     assert policy.check_inbound(0x130, b"\x00\x64", 0.0).code == "rate_limited"
-    for can_id, data in [*((i, d) for i, d in ids.safe_off_frames() if i != 0x170), (0x170, bytes(2))]:
+    for can_id, data in [*ids.safe_off_frames(), (0x170, bytes(2))]:
         assert policy.check_inbound(can_id, data, 0.0).code == "ok", hex(can_id)
     assert policy.check_inbound(0x001, TRIP, 0.0).code == "ok"
     assert policy.check_inbound(0x402, b"\x09", 0.0).code == "ok"

@@ -19,7 +19,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/Format-Python-083fa1.svg" alt="Format">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
   <img src="https://img.shields.io/badge/Version-0.1.7-0f6cbd.svg" alt="Version">
-  <img src="https://img.shields.io/badge/Tests-562-2ea44f.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-569-2ea44f.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | 版本 | `0.1.7` |
 | 成熟度 | 雏形 |
-| 测试 | 562 |
+| 测试 | 569 |
 | 技术栈 | Python / CAN / HMAC |
 | 目标 | 使用者的电脑 |
 | 真实硬件 | 已通过 USB-CAN 用真实板卡做过台架试验；此后的改动仅用模拟对象或仿真器测试 |
@@ -155,6 +155,8 @@ URTC 仓库的威胁模型指出：如果安装环境无法保持总线封闭，
 | 发往对端的队列 | `server.send_queue` | - | 总线帧在这个大小的队列中等待专用的写入线程，因此读得慢的对端损失的是最旧的帧，而不是总线读取（0 表示每帧立即写入，默认值）；每个被丢弃的帧都计为 `out_slow_peer`；仅在文件中设置 |
 | 密钥之前的总线 | `server.forward_bus_before_auth` | - | 启用会话时，总线帧只有在对端证明其密钥之后才会展示给它；`true` 则从一开始就展示（默认关闭） |
 
+对端可以查询状态（`{"type":"status"}`），并在不发送帧的情况下证明其密钥；用法见 [`examples/client.py`](examples/client.py)，[`docs/urtc-gateway.service`](docs/urtc-gateway.service) 可将网关作为服务运行。
+
 ```json
 {
   "schema": 1,
@@ -175,7 +177,7 @@ python -m pytest tests -q                                          # 测试
 python -m urtc_gateway.cli policy                                  # 实际生效的选项，以及对每项已关闭保护的警告
 python -m urtc_gateway.cli keygen keys.txt controller              # 新的密钥文件（仅所有者可读，绝不覆盖）
 python -m urtc_gateway.cli run --key-file keys.txt --bus loopback  # 在 127.0.0.1:8765 监听，总线上没有任何东西
-python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777# 用 URTC-COMMON 的虚拟板卡（或任意 pyserial URL）代替适配器
+python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777  # 用 URTC-COMMON 的虚拟板卡（或任意 pyserial URL）代替适配器
 ```
 
 <!-- urtc-section:compatibility -->
@@ -186,7 +188,7 @@ python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777
 
 ## 🧪 测试
 
-测试套件共有 562 个测试（`python -m pytest tests -q`）：标识符列表、载荷检查、速率限制、会话及其拒绝情形、选项和配置文件、命令行、通过真实本地套接字的测试，以及针对模拟端口的串口端。缺少可选依赖时有一个测试会被跳过。`python -m mypy` 检查软件包的类型，`ruff check .` 检查源码。
+测试套件共有 569 个测试（`python -m pytest tests -q`）：标识符列表、载荷检查、速率限制、会话及其拒绝情形、选项和配置文件、命令行、通过真实本地套接字的测试，以及针对模拟端口的串口端。缺少可选依赖时有一个测试会被跳过。`python -m mypy` 检查软件包的类型，`ruff check .` 检查源码。
 
 ## 🏗️ 构建与发布
 
@@ -205,6 +207,7 @@ python -m urtc_gateway.cli run --key-file keys.txt --bus socket://127.0.0.1:7777
 URTC-GATEWAY/
 ├── src/urtc_gateway/                                网关：标识符列表、策略、速率限制、会话密钥、选项、TCP 和串口端以及命令行
 ├── docs/                                            选项 (POLICY.md) 和生成的标识符表
+├── examples/                                        证明密钥并查询状态的小型客户端
 ├── tests/                                           每项保护的单元测试，以及通过真实本地套接字的测试
 ├── tools/                                           make_id_table.py 以及共用的 CI 和图片工具
 ├── images/                                          横幅图、图标、图片和屏幕截图

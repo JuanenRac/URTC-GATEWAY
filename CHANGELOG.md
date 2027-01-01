@@ -4,10 +4,16 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **A state message and a proof of the key without a frame:** `{"type":"status"}` and `{"type":"auth"}`, with an example client (`examples/client.py`) and a systemd service file.
+- **The log says where the gateway listens;** of a peer without a proven key only the first refusals are written, and a write to the serial port has a limit.
+
 - - The shared code and texts copied from URTC-COMMON are up to date with its latest changes.
 
 ### Fixed
 
+- **The nozzle heater is switched off when the peer is lost:** the "off" of the printer head was sent with 5 bytes, a length the board ignores; it is now the 6 bytes that set the heater to 0 and stop the extruder.
 - **The stop of the stack passes:** the stop identifier, the status query addressed to a node and what the other heads answer are on the list, and a stop from the bus is not held back by the outbound rate.
 - **Switching off is not blocked by the rate limit:** "off" frames and stops have a reserve of their own (`rate.off_hz`, `rate.off_burst`).
 - **A lost adapter is said:** the peer gets `bus_error` and the program ends with exit status 3; frames the adapter refuses are counted and said.
@@ -17,7 +23,7 @@ All notable changes to this project are documented here.
 ### Changed
 
 - **The warning for unlocked dangerous identifiers** says that a firmware update cannot be completed through the gateway.
-- **Level of evidence: tried on a bench.** 562 tests.
+- **Level of evidence: tried on a bench.** 569 tests.
 
 ## [0.1.7] - Outputs off and dead connections released when the peer is lost
 
