@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- - The shared code and texts copied from URTC-COMMON are up to date with its latest changes.
+
 ### Fixed
 
 - **The stop of the stack passes:** the stop identifier, the status query addressed to a node and what the other heads answer are on the list, and a stop from the bus is not held back by the outbound rate.
