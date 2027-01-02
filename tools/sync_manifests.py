@@ -197,9 +197,12 @@ def simulation_facts(repo: Repo) -> dict:
                 if stripped and not stripped.startswith("#") and SIM_WORDS.search(stripped):
                     hits.append(f"{Path(rel).name}: {stripped[:80]}")
                     break
-    has_ci = any(rel.startswith(".github/workflows/") for rel in repo.files)
+    workflows = "\n".join(repo.read(rel) or "" for rel in repo.files if rel.startswith(".github/workflows/"))
     files = [rel for rel in repo.files if SIM_PATH.search(rel) and "node_modules/" not in rel]
-    return {"ci_simulation": bool(hits) or (has_ci and bool(files)), "evidence_lines": hits[:3] or files[:3]}
+    workflows += "".join("\n" + (repo.read(rel) or "") for rel in repo.files if rel.endswith((".sh", ".json", ".py")) and rel.count("/") <= 1 and Path(rel).name in workflows)    # the scripts a workflow calls
+    # a file with a telling name counts only when a workflow names it (or the folder it is in): the name alone runs nothing
+    named = [rel for rel in files if Path(rel).name in workflows or Path(rel).stem in workflows or (Path(rel).parent.as_posix() != "." and Path(rel).parent.as_posix() + "/" in workflows)]
+    return {"ci_simulation": bool(hits) or bool(named), "evidence_lines": hits[:3] or named[:3]}
 
 
 class Gh:
@@ -392,6 +395,11 @@ def main() -> int:
     if args.apply:
         facts_path = DOCS / "data" / "manifest_facts.json"
         stable = {r["name"]: {k: v for k, v in r["facts"].items() if k not in ("ci_main",)} for r in results if r.get("facts")}
+        if facts_path.is_file():
+            for name, facts in json.loads(facts_path.read_text(encoding="utf-8")).get("repos", {}).items():
+                if name not in stable:
+                    print(f"WARNING {name} was not found: its facts are kept as they were", file=sys.stderr)
+                    stable[name] = facts
         facts_path.parent.mkdir(exist_ok=True)
         facts_path.write_text(json.dumps({"repos": stable}, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"MANIFEST_FACTS={'FAIL' if hard else 'PASS'} repositories={len(results)} hard={hard} notes={notes}" + (f" api_calls={gh.calls}" if gh else ""))

@@ -121,7 +121,7 @@ URTC 仓库的威胁模型指出：如果安装环境无法保持总线封闭，
 | `policy` | 显示生效的选项，并为每个关闭的保护给出警告 |
 | `ids` | 列出每个标识符以及网关对它的处理 |
 | `keygen FILE PEER [PEER ...]` | 为每个对端写入一个带新随机密钥的密钥文件（仅所有者可读，绝不覆盖已有文件，不显示密钥）；只把各自的那一行交给每个对端 |
-| `run` | 监听 TCP 端口（`--host`，默认 `127.0.0.1`；`--port`，默认 `8765`）并转发到总线（`--bus loopback`、`socket://127.0.0.1:7777` 这样的 pyserial URL，或 SLCAN 适配器的串口；`--bitrate`，默认 1000000） |
+| `run` | 监听 TCP 端口（`--host`，默认 `127.0.0.1`；`--port`，默认 `8765`）并转发到总线（`--bus loopback`、`socket://127.0.0.1:7777` 这样的 pyserial URL，或 SLCAN 适配器的串口；`--bitrate`，默认 1000000；`--serial-baud` 是适配器串口的速度，默认 115200） |
 
 **行协议。** 连接时网关发送 `{"type": "hello", "nonce": "<hex>", "session": true}`。对端发送的每条消息是每行一个 JSON 对象：`{"id": 304, "data": "012C", "peer": "controller", "counter": 1, "mac": "<32 位十六进制>"}`。`mac` 是用该对端的密钥对 `urtc-gw/1|<nonce>|<计数器>|<三位十六进制的 id>|<十六进制数据>` 计算的 HMAC-SHA256 的前 16 个字节；计数器必须随连接中的每条消息递增，每次连接的随机数都是新的。被拒绝的消息会收到 `{"type": "refused", "code": "<原因>"}`，总线上的帧以 `{"type": "frame", "id": ..., "data": "<hex>"}` 返回。参见[策略](docs/POLICY.md)。
 

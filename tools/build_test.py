@@ -23,7 +23,7 @@ One text for every repository of the family. What differs between repositories i
 The environment variables URTC_WSL_DISTRO and URTC_WSL_DISTRIBUTION pick the WSL distribution for a firmware build on Windows.
 
 The full check of a stack that compiles (rust, go, android, flutter, firmware-c) is locked on a developer PC: it runs on a CI runner (CI or GITHUB_ACTIONS set) or with
-ALLOW_LOCAL_BUILD=1, and anywhere else it prints BUILD_TEST=SKIPPED and exits 2, never a pass. The light check and the Python, Qt Quick and node stacks are not locked.
+ALLOW_LOCAL_BUILD=1, and anywhere else it prints BUILD_TEST=SKIPPED and exits 75, never a pass. It does the same when the tests of the repository could not run. The light check and the Python, Qt Quick and node stacks are not locked.
 """
 from __future__ import annotations
 
@@ -49,6 +49,7 @@ except ImportError:   # a repository that has not taken the helper yet keeps the
 EXCLUDED_PARTS = {".git", ".venv", "node_modules", "build", "dist", "target", "__pycache__"}
 PYTHON_STACKS = {"python", "python-bare", "python-qtquick"}
 COMPILED_STACKS = {"rust", "go", "android", "flutter", "firmware-c"}   # the full check of these compiles: locked on a developer PC
+SKIPPED = 75   # "not done": neither a pass nor a failure (EX_TEMPFAIL), the number URTC-UPDATER expects
 STACKS = PYTHON_STACKS | {"node", "rust", "go", "android", "flutter", "firmware-c"}
 # what the full check of each stack needs, relative to the root (the light check looks for it)
 STACK_MARKERS = {"node": "package.json", "rust": "Cargo.toml", "flutter": "pubspec.yaml", "firmware-c": "build_firmware.sh"}
@@ -99,8 +100,10 @@ def load_config() -> dict:
 def compile_python_sources() -> None:
     files = [
         path for path in ROOT.rglob("*.py")
-        if not any(part in EXCLUDED_PARTS for part in path.parts)
+        if not any(part in EXCLUDED_PARTS for part in path.relative_to(ROOT).parts)     # the folders above the repository do not count
     ]
+    if not files:
+        fail("no Python file was found to compile")
     for path in files:
         compile(path.read_text(encoding="utf-8", errors="replace"), str(path), "exec")
     print(f"PYTHON_COMPILE=PASS files={len(files)}")
@@ -145,7 +148,7 @@ def python_environment(pythonpath: list[str]) -> dict[str, str]:
     return environment
 
 
-def run_python_tests(config: dict) -> None:
+def run_python_tests(config: dict) -> bool:
     """The tests the repository lists in tools/build_test.json. pytest is a development tool that a user of an installed program may not have: without it the
     run says the tests were SKIPPED, which is not a failed validation (nothing is installed from here unless the repository asks for it)."""
     pytest = config.get("pytest")
@@ -160,16 +163,18 @@ def run_python_tests(config: dict) -> None:
                 if installed.returncode != 0:
                     detail = ((installed.stderr or installed.stdout).strip().splitlines() or [""])[-1][:200]
                     print(f"PYTEST_TESTS=SKIPPED pytest is not installed and could not be ({detail})")
-                    return
+                    return False
                 probe = subprocess.run([sys.executable, "-m", "pytest", "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(environment, PYTHONIOENCODING="utf-8"))
             if probe.returncode != 0:
                 print("PYTEST_TESTS=SKIPPED pytest is not installed")
+                return False
             else:
                 run(sys.executable, "-m", "pytest", "-q", str(tests_dir), env=environment)
     unittest_dir = config.get("unittest")
     if unittest_dir and (ROOT / unittest_dir).is_dir():
         run(sys.executable, "-m", "unittest", "discover", "-s", unittest_dir, "-v")
         print(f"UNIT_TESTS=PASS suite={unittest_dir}")
+    return True
 
 
 def run_python_extra(config: dict) -> None:
@@ -183,6 +188,21 @@ def run_python_extra(config: dict) -> None:
             if probe.returncode != 0:
                 fail(f"the tests in {cwd.relative_to(ROOT)} need these Python modules: {modules}")
         run(sys.executable, *item["args"], cwd=cwd)
+
+
+def run_node_tests(npm: str, browser: bool) -> None:
+    """The tests as the CI runs them: with the coverage floor when the repository has one. The browser tests need a browser, so they are asked for."""
+    scripts = json.loads((ROOT / "package.json").read_text(encoding="utf-8")).get("scripts", {})
+    if "test:coverage" in scripts:
+        run(npm, "run", "test:coverage")
+    else:
+        run(npm, "test", "--if-present")
+    if "test:e2e" not in scripts:
+        return
+    if browser:
+        run(npm, "run", "test:e2e")
+    else:
+        print("E2E_TESTS=SKIPPED the browser tests were not run here (--e2e runs them; the CI does)")
 
 
 def wsl_command() -> list[str]:
@@ -239,6 +259,7 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(errors="replace")  # the output of a tool may hold characters the console cannot write
     parser = argparse.ArgumentParser(description="Run a non-versioning build check for this repository.")
     parser.add_argument("--check", action="store_true", help="the light check: nothing is built and no test is run")
+    parser.add_argument("--e2e", action="store_true", help="node: also run the browser tests (npm run test:e2e), off by default")
     args = parser.parse_args(argv)
 
     manifest, stack = load_manifest()
@@ -249,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     refusal = local_build_refusal() if stack in COMPILED_STACKS else None
     if refusal is not None:
         print(f"BUILD_TEST=SKIPPED {refusal}")   # compiling on this PC is locked: skipped, never passed
-        return 2
+        return SKIPPED
 
     # The Qt Quick variant shares the Python syntax baseline. A packaged Qt
     # smoke test belongs to the explicit build flow because it needs a desktop
@@ -258,7 +279,9 @@ def main(argv: list[str] | None = None) -> int:
         compile_python_sources()
         if stack == "python-qtquick":
             validate_qtquick_deck()
-        run_python_tests(config)
+        if not run_python_tests(config):
+            print("BUILD_TEST=SKIPPED the tests of this repository did not run, so this is not a pass")
+            return SKIPPED
     elif stack == "node":
         npm = "npm.cmd" if os.name == "nt" else "npm"
         # Reuse an existing local dependency tree so a running editor/linter
@@ -270,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print("NODE_DEPENDENCIES=REUSED existing node_modules")
         run(npm, "run", "typecheck", "--if-present")
-        run(npm, "test", "--if-present")
+        run_node_tests(npm, args.e2e)
         run(npm, "run", "lint", "--if-present")
     elif stack == "rust":
         run("cargo", "build", "--all-targets")
@@ -284,22 +307,12 @@ def main(argv: list[str] | None = None) -> int:
             (ROOT / "gradlew").chmod((ROOT / "gradlew").stat().st_mode | 0o111)
         environment = dict(os.environ)
         environment["URTC_CI"] = "1"
-        run(
-            str(wrapper_path), "assembleDebug", "-PhydraUmcReadOnly=true",
-            env=environment,
-        )
+        run(str(wrapper_path), "assembleDebug", env=environment)
     elif stack == "flutter":
         flutter = "flutter.bat" if os.name == "nt" else "flutter"
         run(flutter, "pub", "get")
-        if ROOT.name == "HYDRA-UMC-IOS-CONTROL" and sys.platform == "darwin":
-            run(flutter, "build", "ios", "--no-codesign")
-        elif ROOT.name == "HYDRA-UMC-DSI" and os.name == "nt":
-            run(flutter, "build", "windows")
-        elif ROOT.name == "HYDRA-UMC-DSI" and sys.platform.startswith("linux"):
-            run(flutter, "build", "linux")
-        else:
-            run(flutter, "analyze")
-            print("FLUTTER_BUILD=SKIPPED no native desktop/mobile target is available on this host")
+        run(flutter, "analyze")
+        print("FLUTTER_BUILD=SKIPPED only the analysis runs here")
     elif stack == "firmware-c":
         script = ROOT / "build_firmware.sh"
         if not script.is_file():

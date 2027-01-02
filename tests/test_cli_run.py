@@ -112,12 +112,17 @@ def test_stopping_with_the_keyboard_sets_the_event_and_closes_the_bus(fake_serve
 
 
 def test_a_serial_bus_that_cannot_be_opened_is_reported(capsys, monkeypatch):
-    def refuse(port, bitrate):
+    asked = []
+
+    def refuse(port, bitrate, baudrate):
+        asked.append(baudrate)
         raise RuntimeError(f"cannot open {port}")
 
     monkeypatch.setattr(serve, "SerialSlcanBus", refuse)
     assert cli.main(["run", "--no-session", "--bus", "COM99"]) == 2
     assert "cannot open COM99" in capsys.readouterr().err
+    assert cli.main(["run", "--no-session", "--bus", "COM99", "--serial-baud", "1000000"]) == 2
+    assert asked == [115200, 1000000]      # the default of the adapters, and the one asked for
 
 
 def test_a_configuration_file_that_is_wrong_is_reported_with_exit_code_2(capsys, tmp_path):

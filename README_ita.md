@@ -121,7 +121,7 @@ La riga di comando è `urtc-gateway` (o `python -m urtc_gateway.cli`):
 | `policy` | mostra le opzioni effettive e un avviso per ogni protezione disattivata |
 | `ids` | elenca ogni identificatore e che cosa ne fa il gateway |
 | `keygen FILE PEER [PEER ...]` | scrive un file di chiavi con una nuova chiave casuale per ogni peer (leggibile solo dal proprietario, mai su un file esistente, le chiavi non vengono mostrate); dai a ogni peer solo la sua riga |
-| `run` | ascolta su una porta TCP (`--host`, predefinito `127.0.0.1`; `--port`, predefinita `8765`) e inoltra a un bus (`--bus loopback`, un URL pyserial come `socket://127.0.0.1:7777` o la porta seriale di un adattatore SLCAN; `--bitrate`, predefinito 1000000) |
+| `run` | ascolta su una porta TCP (`--host`, predefinito `127.0.0.1`; `--port`, predefinita `8765`) e inoltra a un bus (`--bus loopback`, un URL pyserial come `socket://127.0.0.1:7777` o la porta seriale di un adattatore SLCAN; `--bitrate`, predefinito 1000000; `--serial-baud`, la velocità della porta seriale dell'adattatore, predefinita 115200) |
 
 **Il protocollo a righe.** Alla connessione il gateway invia `{"type": "hello", "nonce": "<hex>", "session": true}`. Ogni messaggio del peer è un oggetto JSON per riga: `{"id": 304, "data": "012C", "peer": "controller", "counter": 1, "mac": "<32 cifre hex>"}`. `mac` sono i primi 16 byte di HMAC-SHA256, con la chiave del peer, su `urtc-gw/1|<nonce>|<contatore>|<id in tre cifre hex>|<dati in hex>`; il contatore deve crescere a ogni messaggio della connessione e il nonce è nuovo a ogni connessione. A un messaggio rifiutato si risponde con `{"type": "refused", "code": "<motivo>"}` e i frame del bus tornano come `{"type": "frame", "id": ..., "data": "<hex>"}`. Vedi [la politica](docs/POLICY.md).
 

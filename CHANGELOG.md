@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The speed of the serial port of the adapter can be chosen:** `run --serial-baud` (default 115200, as before).
+- The copies of the shared tools are current.
+
 ### Added
 
 - **A state message and a proof of the key without a frame:** `{"type":"status"}` and `{"type":"auth"}`, with an example client (`examples/client.py`) and a systemd service file.

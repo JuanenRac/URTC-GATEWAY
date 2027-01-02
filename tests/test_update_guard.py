@@ -342,7 +342,7 @@ def test_run_chooses_the_record_for_a_real_bus(monkeypatch, bus, flags, expected
     seen: list[str] = []
 
     class Port(LoopbackBus):
-        def __init__(self, *args) -> None:
+        def __init__(self, *args, **kwargs) -> None:
             super().__init__()
 
     monkeypatch.setattr(serve, "SerialSlcanBus", Port)
