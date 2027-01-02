@@ -259,5 +259,5 @@ def check_build_scripts_do_not_bump(root: Path) -> str | None:
             if not name.startswith("bump") and _BUMP_CALL.search(str(command)):
                 offenders.append(f"package.json:{name}")
     if offenders:
-        return "building must never change the version; run bump explicitly (tools/hydra_project_tool.py bump): " + ", ".join(offenders[:5])
+        return "building must never change the version; run bump explicitly (bump_version.py or bump_manifest_version.py): " + ", ".join(offenders[:5])
     return None

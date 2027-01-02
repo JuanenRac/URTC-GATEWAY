@@ -121,7 +121,7 @@ A linha de comandos é `urtc-gateway` (ou `python -m urtc_gateway.cli`):
 | `policy` | mostra as opções efetivas e um aviso por cada proteção desativada |
 | `ids` | lista cada identificador e o que o gateway faz com ele |
 | `keygen FILE PEER [PEER ...]` | escreve um ficheiro de chaves com uma chave aleatória nova para cada par (legível só pelo dono, nunca sobre um existente, as chaves não são mostradas); dê a cada par só a sua linha |
-| `run` | escuta numa porta TCP (`--host`, por omissão `127.0.0.1`; `--port`, por omissão `8765`) e reencaminha para um barramento (`--bus loopback`, um URL do pyserial como `socket://127.0.0.1:7777`, ou a porta série de um adaptador SLCAN; `--bitrate`, por omissão 1000000) |
+| `run` | escuta numa porta TCP (`--host`, por omissão `127.0.0.1`; `--port`, por omissão `8765`) e reencaminha para um barramento (`--bus loopback`, um URL do pyserial como `socket://127.0.0.1:7777`, ou a porta série de um adaptador SLCAN; `--bitrate`, por omissão 1000000; `--serial-baud`, a velocidade da porta série do adaptador, por omissão 115200) |
 
 **O protocolo de linhas.** Ao ligar, o gateway envia `{"type": "hello", "nonce": "<hex>", "session": true}`. Cada mensagem do par é um objeto JSON por linha: `{"id": 304, "data": "012C", "peer": "controller", "counter": 1, "mac": "<32 dígitos hex>"}`. `mac` são os primeiros 16 bytes de HMAC-SHA256, com a chave do par, sobre `urtc-gw/1|<nonce>|<contador>|<id em três dígitos hex>|<dados em hex>`; o contador tem de crescer a cada mensagem da ligação e o nonce é novo em cada ligação. Uma mensagem recusada recebe `{"type": "refused", "code": "<motivo>"}`, e as tramas do barramento regressam como `{"type": "frame", "id": ..., "data": "<hex>"}`. Veja [a política](docs/POLICY.md).
 

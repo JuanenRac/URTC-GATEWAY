@@ -31,7 +31,9 @@ _STYLES = {
     ".html": ("<!-- ", " -->"),
 }
 _THIRD_PARTY = re.compile(r"(^|/)(third_party|vendor|node_modules|melexis_[^/]+)/", re.IGNORECASE)
-_GENERATED = re.compile(r"\bGENERATED\b|[Gg]enerated (by|from|file)|AUTO-GENERATED|@generated|DO NOT EDIT|[Dd]o not edit (by hand|manually|-)")
+# a mark of a generated file is a comment that says so: a line of code such as `import * as generated from` is not one, nor is a passing mention in a sentence
+_COMMENT = r"^\s*(?:#|//|/\*|\*|<!--|REM\b|--|;|\"\"\")\s*"
+_GENERATED = re.compile(_COMMENT + r"(?:.*(?:\bGENERATED\b|AUTO-GENERATED|@generated|DO NOT EDIT|[Dd]o not edit (?:by hand|manually|-))|(?:This (?:file|code) (?:is |was )?)?(?:[Gg]enerated (?:by|from|file)))")
 _HEAD_LINES = 40
 
 

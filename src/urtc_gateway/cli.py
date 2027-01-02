@@ -208,7 +208,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     if images.remember_refused and not images.state_file and args.bus != "loopback":   # the loopback bus has no board that could be waiting
         images.state_file = str(default_state_file(args.bus))
     try:
-        bus = serve.LoopbackBus() if args.bus == "loopback" else serve.SerialSlcanBus(args.bus, args.bitrate)
+        bus = serve.LoopbackBus() if args.bus == "loopback" else serve.SerialSlcanBus(args.bus, args.bitrate, baudrate=args.serial_baud)
     except (RuntimeError, ValueError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
@@ -256,6 +256,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=_port, default=None, help="port to listen on (default 8765)")
     p.add_argument("--bus", default="loopback", help="'loopback' (nothing on it) or the serial port of an SLCAN adapter")
     p.add_argument("--bitrate", type=int, default=BUS_BITRATE, help="bus bit rate in bit/s (default 1000000, the speed of the bus of the tool heads; 500000 for early boards)")
+    p.add_argument("--serial-baud", type=int, default=115200, help="speed of the serial port of the adapter in baud (default 115200; this is not the bit rate of the bus)")
     p.add_argument("--allow-open-network", action="store_true", help="listen on a non-local address even without session authentication")
     p.set_defaults(func=cmd_run)
     return parser
